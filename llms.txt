@@ -1,0 +1,74 @@
+# @cubicecho/discovery-core
+
+> The shared core of the cubicecho discovery packages: serving and fetching public discovery documents, and mDNS advertising and browsing on one responder per process.
+
+Serving a public discovery document (open CORS, a cache lifetime, an ETag and `304`), fetching one from a host nobody vetted (bounded in time and size), the errors both report, and the reading rules for a document's `specVersion`. mDNS advertising and browsing, on one responder per process, is the separate `@cubicecho/discovery-core/mdns` export. Apps use `@cubicecho/mcp-discovery` or `@cubicecho/graphql-mdns-discovery`; this package is what they are built on.
+
+Requires Node >=22, with `zod` >=4.1 as a peer dependency. ESM only.
+Full prose, worked examples and the reasoning behind each seam are in README.md; this file is the index.
+
+## Exports
+
+### fetch-json
+
+Fetching a discovery document from a host nobody has vetted: bounded in time and size.
+
+- `FetchOptions` (type) — What every document fetch accepts besides its settings.
+- `fetchJson` — Fetches a URL and parses its body as JSON, bounded in time and size.
+
+### defaults
+
+- `FETCH_DEFAULTS` — The fetching defaults.
+- `FetchSettings` (type) — How discovery documents are fetched.
+- `MDNS_DEFAULTS` — The mDNS defaults; probing alone takes about 750 ms.
+- `MdnsSettings` (type) — How mDNS advertising and browsing behave.
+- `SERVE_DEFAULTS` — The serving defaults; the max age is the one the MCP Server Card spec recommends.
+- `ServeSettings` (type) — How discovery documents are served.
+
+### errors
+
+- `DiscoveryError` — Any failure to read a discovery document; discovery functions report these per entry.
+- `DocumentFetchError` — A document could not be fetched: network failure, timeout, an error status or an oversized body.
+- `InvalidDocumentError` — A document arrived but is not valid JSON, or does not match its schema.
+
+### host-slug
+
+Turning a machine's hostname into the part of a discovery name that tells two hosts apart.
+
+- `hostSlug` — A hostname's first label as a slug: lowercase letters, digits and dashes, as a reverse-DNS name's namespace allows.
+
+### parse
+
+- `parseDocument` — Validates a document against its schema.
+
+### spec-version
+
+The `Major.Minor` version a discovery document carries, and the rule for reading one: any minor of the supported major is accepted, and a higher major is refused with a message that says so.
+
+- `specVersionSchema` — A schema for a document's `specVersion` that accepts any minor of one major.
+
+### document-response
+
+The HTTP response for a discovery document, worked out without any server framework.
+
+- `DocumentRequest` (type) — The parts of a request that decide the response.
+- `DocumentResponse` (type) — A response ready to write to any server.
+- `documentResponse` — Works out the response to a request for a discovery document.
+
+### node-handler
+
+Request handlers for Node's `http` server, which Express 5 and most other Node frameworks also accept.
+
+- `answeringMiddleware` — Turns an "answer if it is mine" function into middleware.
+- `DocumentHandler` (type) — A Node request handler; it rejects when the document source throws.
+- `DocumentMiddleware` (type) — Express-style middleware: it answers the requests it owns and passes every other request to `next`.
+- `DocumentSource` (type) — Where a handler gets the document it serves, asked once per request so it can follow config changes.
+- `documentHandler` — A handler that serves one kind of discovery document.
+- `requestPath` — The path a request asks for, without its query string.
+- `writeDocument` — Writes a discovery document as the response to a request.
+
+### request-origin
+
+Working out the origin a request reached this server at, so a document can name URLs the client can use.
+
+- `requestOrigin` — The `scheme://host[:port]` a request was addressed to, from its `Host` header.
