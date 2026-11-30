@@ -70,9 +70,9 @@ export const handler = documentHandler('application/json', (request) => ({
 }));
 ```
 
-## Returning a failed entry only in failures
+## Returning a failed entry without isFailed
 
-`readHost` results replace what was known about a host. An entry left out of `entries` is reported down even when its failure is temporary. Reject from `readHost` when the whole document couldn't be read, which keeps the known entries.
+`readHost` results replace what was known about a host. An entry left out of `entries` is reported down, even when its read failed for a moment and its error is in `failures`. Return `isFailed` so the tracker keeps it, as in [watch what the hosts list](mdns-browsing.md#watch-what-the-hosts-list), or reject when the whole document couldn't be read.
 
 ## Expecting sync to apply a new port
 

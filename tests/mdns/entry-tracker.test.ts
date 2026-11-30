@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { MdnsSettings } from '../../src/core/defaults.ts';
 import { createEntryTracker } from '../../src/mdns/entry-tracker.ts';
 
 interface Host {
@@ -64,6 +65,41 @@ function setupThrowing(failing: string) {
     },
   );
   return { tracker, listed, reported, errors };
+}
+
+/**
+ * A tracker over one host whose reads the test scripts, some of whose entries fail.
+ *
+ * @param [overrides] - mDNS settings to change.
+ */
+function setupFailing(overrides: Partial<MdnsSettings> = {}) {
+  let listed: string[] = [];
+  let failing: string[] = [];
+  const events: string[] = [];
+  const errors: string[] = [];
+  const tracker = createEntryTracker<Host, Entry>(
+    {
+      onUp: (entry) => events.push(`up ${entry.key}`),
+      onDown: (entry) => events.push(`down ${entry.key}`),
+      onError: (error) => errors.push(error.message),
+    },
+    {
+      readHost: async () => ({
+        entries: listed.map((key) => ({ key, version: '1' })),
+        failures: failing.map((key) => new Error(`${key} failed`)),
+        isFailed: (entry) => failing.includes(entry.key),
+      }),
+      keyOf: (entry) => entry.key,
+      fingerprint: (entry) => entry.version,
+    },
+    overrides,
+  );
+  const read = (nextListed: string[], nextFailing: string[]): Promise<void> => {
+    listed = nextListed;
+    failing = nextFailing;
+    return tracker.hostUp({ name: 'nas' });
+  };
+  return { tracker, read, events, errors };
 }
 
 describe('createEntryTracker', () => {
@@ -165,6 +201,61 @@ describe('createEntryTracker', () => {
     await expect(tracker.hostUp(nas)).rejects.toThrow('down for maintenance');
     await expect(tracker.hostUp(nas)).rejects.toThrow('down for maintenance');
     expect(reads).toBe(2);
+  });
+
+  it('keeps an entry whose read failed, and reports nothing when it comes back unchanged', async () => {
+    const { tracker, read, events, errors } = setupFailing();
+    await read(['a', 'b'], []);
+    await read(['a'], ['b']);
+    expect(tracker.entries().map(({ key }) => key)).toEqual(['a', 'b']);
+    await read(['a', 'b'], []);
+    expect(events).toEqual(['up a', 'up b']);
+    expect(errors).toEqual(['b failed']);
+  });
+
+  it('reports an entry down on the read that reaches the failure limit', async () => {
+    const { read, events } = setupFailing({ entryFailureLimit: 3 });
+    await read(['a', 'b'], []);
+    await read(['a'], ['b']);
+    await read(['a'], ['b']);
+    expect(events).toEqual(['up a', 'up b']);
+    await read(['a'], ['b']);
+    expect(events).toEqual(['up a', 'up b', 'down b']);
+    await read(['a', 'b'], []);
+    expect(events).toEqual(['up a', 'up b', 'down b', 'up b']);
+  });
+
+  it('counts only failures in a row', async () => {
+    const { read, events } = setupFailing({ entryFailureLimit: 2 });
+    await read(['a'], []);
+    await read([], ['a']);
+    await read(['a'], []);
+    await read([], ['a']);
+    expect(events).toEqual(['up a']);
+  });
+
+  it('starts counting again for a host that left and came back', async () => {
+    const { tracker, read, events } = setupFailing({ entryFailureLimit: 2 });
+    await read(['a'], []);
+    await read([], ['a']);
+    tracker.hostDown(nas);
+    await read(['a'], []);
+    await read([], ['a']);
+    expect(events).toEqual(['up a', 'down a', 'up a']);
+  });
+
+  it('reports an entry the document stopped listing down at once', async () => {
+    const { read, events } = setupFailing();
+    await read(['a', 'b'], []);
+    await read([], ['b']);
+    expect(events).toEqual(['up a', 'up b', 'down a']);
+  });
+
+  it('reports an entry down on its first failure when the limit is 1', async () => {
+    const { read, events } = setupFailing({ entryFailureLimit: 1 });
+    await read(['a'], []);
+    await read([], ['a']);
+    expect(events).toEqual(['up a', 'down a']);
   });
 
   it('reports nothing after close', async () => {

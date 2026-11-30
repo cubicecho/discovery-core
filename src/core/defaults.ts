@@ -31,6 +31,8 @@ export interface MdnsSettings {
   announceTimeoutMs: number;
   /** How often an entry watch re-reads every known host's document, to catch entries added or removed, in ms. */
   refreshMs: number;
+  /** How many reads in a row an entry may fail before it is reported down; 1 reports it on the first. */
+  entryFailureLimit: number;
 }
 
 /** The mDNS defaults; probing alone takes about 750 ms. */
@@ -38,4 +40,5 @@ export const MDNS_DEFAULTS: Readonly<MdnsSettings> = Object.freeze({
   browseMs: 3000,
   announceTimeoutMs: 5000,
   refreshMs: 300_000,
+  entryFailureLimit: 3,
 });

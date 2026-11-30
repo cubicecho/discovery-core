@@ -28,7 +28,8 @@ export interface EntryWatch<E> {
  * @param browse - The service type, and how to read a found service.
  * @param source - Reads a host's document, and keys and fingerprints entries.
  * @param handlers - Told about entries and errors.
- * @param [overrides] - mDNS settings to change; `refreshMs` is how often documents are re-read.
+ * @param [overrides] - mDNS settings to change; `refreshMs` is how often documents are re-read, and `entryFailureLimit` how many failed
+ *   reads in a row an entry survives.
  * @returns The watch, to stop when done.
  * @throws If bonjour-service is not installed.
  *
@@ -43,7 +44,7 @@ export async function watchEntries<H extends { name: string }, E>(
   overrides: Partial<MdnsSettings> = {},
 ): Promise<EntryWatch<E>> {
   const { refreshMs } = { ...MDNS_DEFAULTS, ...overrides };
-  const tracker = createEntryTracker(handlers, source);
+  const tracker = createEntryTracker(handlers, source, overrides);
   const serviceWatch = await watchServices(browse, {
     // hostUp reports a document that can't be read through onError rather than rejecting.
     onUp: (host) => void tracker.hostUp(host),
