@@ -1,3 +1,17 @@
+# [1.1.0](https://github.com/cubicecho/discovery-core/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* refuse advertised paths a URL parser reads as another host ([828a819](https://github.com/cubicecho/discovery-core/commit/828a819947f2a17828c1c747364620409aec19d1))
+* report a watch handler that throws and keep reading its host ([d42e003](https://github.com/cubicecho/discovery-core/commit/d42e003f7182ba7a82e362f825ee272b6a02e748)), closes [#3](https://github.com/cubicecho/discovery-core/issues/3)
+
+
+### Features
+
+* keep an entry known through a few failed reads ([d8a06f3](https://github.com/cubicecho/discovery-core/commit/d8a06f381a66be9836798205a1558cb936c98560))
+* ship agent docs in the package ([4a29fdf](https://github.com/cubicecho/discovery-core/commit/4a29fdf4d2699010741a257e6e513207c8b5eb14))
+
 # 1.0.0 (2026-11-28)
 
 
