@@ -29,7 +29,7 @@ export interface EntryWatchHandlers<E> {
   onUp: (entry: E) => void;
   /** An entry's host left, or its document stopped listing it. */
   onDown?: (entry: E) => void;
-  /** A document or entry could not be read, or a socket failed; emitted as process warnings when unset. */
+  /** A document or entry could not be read, a handler threw, or a socket failed; process warnings when unset. */
   onError?: (error: Error) => void;
 }
 
@@ -89,6 +89,15 @@ export function createEntryTracker<H extends { name: string }, E>(
   const reads = new Map<string, Promise<void>>();
   let isClosed = false;
 
+  /** Calls a caller's handler; one that throws is reported, so it can't cost the other entries their reports. */
+  const notify = (handler: ((entry: E) => void) | undefined, entry: E): void => {
+    try {
+      handler?.(entry);
+    } catch (error) {
+      report(error instanceof Error ? error : new Error(String(error)));
+    }
+  };
+
   const sync = async (host: H): Promise<void> => {
     let read: HostRead<E>;
     try {
@@ -112,21 +121,23 @@ export function createEntryTracker<H extends { name: string }, E>(
     known.set(host.name, next);
     for (const [key, entry] of previous) {
       if (next.has(key) === false) {
-        handlers.onDown?.(entry);
+        notify(handlers.onDown, entry);
       }
     }
     for (const [key, entry] of next) {
       const before = previous.get(key);
       const isNewOrChanged = before === undefined || source.fingerprint(before) !== source.fingerprint(entry);
       if (isNewOrChanged) {
-        handlers.onUp(entry);
+        notify(handlers.onUp, entry);
       }
     }
   };
 
   const hostUp = (host: H): Promise<void> => {
     hosts.set(host.name, host);
-    const read = (reads.get(host.name) ?? Promise.resolve()).then(() => sync(host));
+    const readNext = () => sync(host);
+    // Runs whether or not the last read rejected, so one failure can't stop every later read.
+    const read = (reads.get(host.name) ?? Promise.resolve()).then(readNext, readNext);
     reads.set(host.name, read);
     return read;
   };
@@ -139,7 +150,7 @@ export function createEntryTracker<H extends { name: string }, E>(
       return;
     }
     for (const entry of entries.values()) {
-      handlers.onDown?.(entry);
+      notify(handlers.onDown, entry);
     }
   };
 

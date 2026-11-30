@@ -36,6 +36,36 @@ function setup() {
   return { tracker, listed, events, errors };
 }
 
+/**
+ * A tracker whose handler throws on one report, recording the others.
+ *
+ * @param failing - The report that throws, e.g. `up nas/a`.
+ */
+function setupThrowing(failing: string) {
+  const listed = new Map<string, Entry[]>();
+  const reported: string[] = [];
+  const errors: Error[] = [];
+  const record = (event: string) => {
+    if (event === failing) {
+      throw new Error(`handler: ${event}`);
+    }
+    reported.push(event);
+  };
+  const tracker = createEntryTracker<Host, Entry>(
+    {
+      onUp: (entry) => record(`up ${entry.key}`),
+      onDown: (entry) => record(`down ${entry.key}`),
+      onError: (error) => errors.push(error),
+    },
+    {
+      readHost: async (host) => ({ entries: listed.get(host.name) ?? [], failures: [] }),
+      keyOf: (entry) => entry.key,
+      fingerprint: (entry) => entry.version,
+    },
+  );
+  return { tracker, listed, reported, errors };
+}
+
 describe('createEntryTracker', () => {
   const nas = { name: 'nas' };
 
@@ -72,6 +102,69 @@ describe('createEntryTracker', () => {
     await tracker.refresh();
     expect(errors.map((error) => error.message)).toEqual(['down for maintenance']);
     expect(events).toEqual(['up nas/a@1']);
+  });
+
+  it('reports an onUp that throws, still reports the other entries, and reads the host again', async () => {
+    const { tracker, listed, errors, reported } = setupThrowing('up nas/a');
+    listed.set('nas', [
+      { key: 'nas/a', version: '1' },
+      { key: 'nas/b', version: '1' },
+    ]);
+    await tracker.hostUp(nas);
+    expect(errors.map((error) => error.message)).toEqual(['handler: up nas/a']);
+    expect(reported).toEqual(['up nas/b']);
+
+    listed.set('nas', [{ key: 'nas/c', version: '1' }]);
+    await tracker.refresh();
+    expect(reported).toEqual(['up nas/b', 'down nas/a', 'down nas/b', 'up nas/c']);
+  });
+
+  it('reports an onDown that throws on a read, and still reports the other entries', async () => {
+    const { tracker, listed, errors, reported } = setupThrowing('down nas/a');
+    listed.set('nas', [
+      { key: 'nas/a', version: '1' },
+      { key: 'nas/b', version: '1' },
+    ]);
+    await tracker.hostUp(nas);
+    listed.set('nas', []);
+    await tracker.refresh();
+    expect(errors.map((error) => error.message)).toEqual(['handler: down nas/a']);
+    expect(reported).toEqual(['up nas/a', 'up nas/b', 'down nas/b']);
+  });
+
+  it('reports an onDown that throws when its host leaves, and still reports the other entries', async () => {
+    const { tracker, listed, errors, reported } = setupThrowing('down nas/a');
+    listed.set('nas', [
+      { key: 'nas/a', version: '1' },
+      { key: 'nas/b', version: '1' },
+    ]);
+    await tracker.hostUp(nas);
+    tracker.hostDown(nas);
+    expect(errors.map((error) => error.message)).toEqual(['handler: down nas/a']);
+    expect(reported).toEqual(['up nas/a', 'up nas/b', 'down nas/b']);
+  });
+
+  it('reads a host again after a read that rejected, even when onError is what threw', async () => {
+    let reads = 0;
+    const tracker = createEntryTracker<Host, Entry>(
+      {
+        onUp: () => undefined,
+        onError: (error) => {
+          throw error;
+        },
+      },
+      {
+        readHost: async () => {
+          reads += 1;
+          throw new Error('down for maintenance');
+        },
+        keyOf: (entry) => entry.key,
+        fingerprint: (entry) => entry.version,
+      },
+    );
+    await expect(tracker.hostUp(nas)).rejects.toThrow('down for maintenance');
+    await expect(tracker.hostUp(nas)).rejects.toThrow('down for maintenance');
+    expect(reads).toBe(2);
   });
 
   it('reports nothing after close', async () => {

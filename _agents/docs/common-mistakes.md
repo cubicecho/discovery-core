@@ -77,7 +77,3 @@ export const handler = documentHandler('application/json', (request) => ({
 ## Expecting sync to apply a new port
 
 `Advertiser.sync()` leaves a running announcement alone, so a port or name that changed is not announced. Sync with `isWanted` false, then true.
-
-## Throwing from a watchEntries handler
-
-An error thrown by `onUp` or `onDown` does not reach `onError`. From a read, it is an unhandled rejection, and if the process survives it, that host is never read again. Catch inside the handler.
