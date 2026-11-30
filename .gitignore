@@ -3,3 +3,6 @@ dist
 *.tsbuildinfo
 coverage
 *.tgz
+# Written by prepack
+/llms.txt
+/_agents/docs/exports/
