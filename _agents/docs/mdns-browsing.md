@@ -73,6 +73,7 @@ await watch.stop();
 - A `readHost` that rejects is reported through `onError` and leaves that host's known entries in place.
 - A `readHost` that resolves replaces them: an entry missing from `entries`, including one that went into `failures`, is reported down.
 - `fingerprint` must cover everything a caller can see, because an unchanged fingerprint reports nothing.
+- An `onUp` or `onDown` that throws is reported through `onError`, and the other entries are still reported. A promise it returns isn't awaited, so catch inside an async handler.
 - `createEntryTracker` is the same logic without mDNS, driven by `hostUp` and `hostDown`, for tests or another source of hosts.
 
 A process that also advertises sees itself; skip its own instance name. Anything on the LAN can advertise, so decide what to connect to by policy, not by name.
