@@ -12,13 +12,19 @@ export const TXT_TLS_KEY = 'tls';
 export const FLAG_ON = '1';
 
 /**
+ * A path URL parsing keeps on the host it is resolved against: one leading `/`, and none of the characters
+ * the parser reads as another one (a backslash) or drops (tab, newline, carriage return).
+ */
+const LOCAL_PATH_PATTERN = /^\/(?!\/)[^\\\t\n\r]*$/;
+
+/**
  * Whether a value from the network is safe to resolve against the host as a path.
  *
  * @param value - A TXT value.
- * @returns true for an absolute path; false for anything else, including `//other-host/…`.
+ * @returns true for an absolute path; false for anything else, including what a URL parser reads as `//other-host/…`.
  */
 export function isLocalPath(value: unknown): value is string {
-  return typeof value === 'string' && value.startsWith('/') && value.startsWith('//') === false;
+  return typeof value === 'string' && LOCAL_PATH_PATTERN.test(value);
 }
 
 /**
@@ -30,7 +36,9 @@ export function isLocalPath(value: unknown): value is string {
 export function assertLocalPaths(paths: readonly string[]): void {
   for (const path of paths) {
     if (isLocalPath(path) === false) {
-      throw new Error(`An advertised path starts with a single "/"; got "${path}"`);
+      throw new Error(
+        `An advertised path starts with a single "/" and has no backslash, tab or line break; got "${path}"`,
+      );
     }
   }
 }
