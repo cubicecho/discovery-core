@@ -5,6 +5,7 @@
  * Kept apart from mDNS so it can be driven, and tested, by anything that reports hosts.
  */
 
+import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
 import { errorReporter } from './report-error.ts';
 
 /**
@@ -17,6 +18,11 @@ export interface HostRead<E> {
   entries: E[];
   /** Every entry that could not be read; reported through `onError`, and the rest still count. */
   failures: Error[];
+  /**
+   * Whether a known entry is one that failed this time, rather than one the document stopped listing. Such an
+   * entry stays known until it fails `entryFailureLimit` reads in a row. Unset, it is reported down at once.
+   */
+  isFailed?: (entry: E) => boolean;
 }
 
 /**
@@ -27,7 +33,7 @@ export interface HostRead<E> {
 export interface EntryWatchHandlers<E> {
   /** An entry appeared, or changed. */
   onUp: (entry: E) => void;
-  /** An entry's host left, or its document stopped listing it. */
+  /** An entry's host left, its document stopped listing it, or it failed too many reads in a row. */
   onDown?: (entry: E) => void;
   /** A document or entry could not be read, a handler threw, or a socket failed; process warnings when unset. */
   onError?: (error: Error) => void;
@@ -74,17 +80,22 @@ export interface EntryTracker<H, E> {
  * @typeParam E - What the host lists.
  * @param handlers - Told about entries coming, changing and going, and about errors.
  * @param source - Reads a host, and keys and fingerprints entries.
+ * @param [overrides] - mDNS settings to change; `entryFailureLimit` is how many failed reads in a row an entry survives.
  * @returns The tracker.
  */
 export function createEntryTracker<H extends { name: string }, E>(
   handlers: EntryWatchHandlers<E>,
   source: EntrySource<H, E>,
+  overrides: Partial<MdnsSettings> = {},
 ): EntryTracker<H, E> {
+  const { entryFailureLimit } = { ...MDNS_DEFAULTS, ...overrides };
   const report = errorReporter(handlers.onError);
   /** The latest record of each host, by instance name. */
   const hosts = new Map<string, H>();
   /** Each host's entries, by key. */
   const known = new Map<string, Map<string, E>>();
+  /** How many reads in a row each host's kept entries have failed, by key. */
+  const failed = new Map<string, Map<string, number>>();
   /** Each host's last read, so two reads of one host never overlap. */
   const reads = new Map<string, Promise<void>>();
   let isClosed = false;
@@ -118,6 +129,17 @@ export function createEntryTracker<H extends { name: string }, E>(
       next.set(source.keyOf(entry), entry);
     }
     const previous = known.get(host.name) ?? new Map<string, E>();
+    const failedBefore = failed.get(host.name) ?? new Map<string, number>();
+    const failedNow = new Map<string, number>();
+    for (const [key, entry] of previous) {
+      const hasFailed = next.has(key) === false && read.isFailed?.(entry) === true;
+      const count = (failedBefore.get(key) ?? 0) + 1;
+      if (hasFailed && count < entryFailureLimit) {
+        failedNow.set(key, count);
+        next.set(key, entry);
+      }
+    }
+    failed.set(host.name, failedNow);
     known.set(host.name, next);
     for (const [key, entry] of previous) {
       if (next.has(key) === false) {
@@ -146,6 +168,7 @@ export function createEntryTracker<H extends { name: string }, E>(
     hosts.delete(host.name);
     const entries = known.get(host.name) ?? new Map<string, E>();
     known.delete(host.name);
+    failed.delete(host.name);
     if (isClosed) {
       return;
     }

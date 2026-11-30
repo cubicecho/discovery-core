@@ -36,7 +36,7 @@ await watch.stop();
 
 ## Watch what the hosts list
 
-`watchEntries` reads each host's document as hosts come and go, re-reads every host every `refreshMs` (5 minutes), and reports the differences.
+`watchEntries` reads each host's document, and here what that document points at, as hosts come and go, re-reads every host every `refreshMs` (5 minutes), and reports the differences.
 
 ```ts
 import { DiscoveryError, fetchJson, parseDocument } from '@cubicecho/discovery-core';
@@ -44,8 +44,9 @@ import { type FoundHost, readTxtFlag, toFoundHost, watchEntries } from '@cubicec
 import { z } from 'zod';
 
 const documentSchema = z.object({ apis: z.array(z.object({ name: z.string(), url: z.string() })) });
+const detailsSchema = z.object({ title: z.string() });
 type Host = FoundHost<{ tls: boolean }>;
-type Api = { host: string; name: string; url: string };
+type Api = { host: string; name: string; url: string; title: string };
 
 const watch = await watchEntries<Host, Api>(
   {
@@ -55,8 +56,21 @@ const watch = await watchEntries<Host, Api>(
   {
     readHost: async (host) => {
       const url = `${host.origin}/.well-known/example.json`;
-      const { apis } = parseDocument(documentSchema, await fetchJson(url, 'application/json'), 'example document', url);
-      return { entries: apis.map((api) => ({ host: host.name, ...api })), failures: [] };
+      const json = await fetchJson(url, 'application/json');
+      const { apis } = parseDocument(documentSchema, json, 'example document', url);
+      const entries: Api[] = [];
+      const failures: Error[] = [];
+      const failedNames = new Set<string>();
+      for (const { name, url: cardUrl } of apis) {
+        try {
+          const details = parseDocument(detailsSchema, await fetchJson(cardUrl, 'application/json'), 'API', cardUrl);
+          entries.push({ host: host.name, name, url: cardUrl, ...details });
+        } catch (error) {
+          failures.push(error instanceof Error ? error : new Error(String(error)));
+          failedNames.add(name);
+        }
+      }
+      return { entries, failures, isFailed: (api) => failedNames.has(api.name) };
     },
     keyOf: (api) => `${api.host}/${api.name}`,
     fingerprint: (api) => JSON.stringify(api),
@@ -71,7 +85,8 @@ await watch.stop();
 ```
 
 - A `readHost` that rejects is reported through `onError` and leaves that host's known entries in place.
-- A `readHost` that resolves replaces them: an entry missing from `entries`, including one that went into `failures`, is reported down.
+- A `readHost` that resolves replaces them: an entry missing from `entries` is reported down, unless `isFailed` says it is one that failed this time. That one stays known until it fails `entryFailureLimit` reads in a row (3), and a successful read starts the count again.
+- Identify the entries in `isFailed` by something known without reading them, such as the URL each was read from.
 - `fingerprint` must cover everything a caller can see, because an unchanged fingerprint reports nothing.
 - An `onUp` or `onDown` that throws is reported through `onError`, and the other entries are still reported. A promise it returns isn't awaited, so catch inside an async handler.
 - `createEntryTracker` is the same logic without mDNS, driven by `hostUp` and `hostDown`, for tests or another source of hosts.
