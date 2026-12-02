@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/cubicecho/discovery-core/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+
+### Features
+
+* **mdns:** tell a found host apart from this process's own announcement ([0e89a5c](https://github.com/cubicecho/discovery-core/commit/0e89a5c2bae6aaff1ca93bb9feb682eee206f96c))
+
 # [1.1.0](https://github.com/cubicecho/discovery-core/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 
