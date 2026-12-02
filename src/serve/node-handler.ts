@@ -5,6 +5,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ServeSettings } from '../core/defaults.ts';
 import { documentResponse } from './document-response.ts';
+import { HttpMethod, PATH_BASE } from './http.ts';
 
 /**
  * Where a handler gets the document it serves, asked once per request so it can follow config changes.
@@ -40,7 +41,7 @@ export function writeDocument(
   overrides: Partial<ServeSettings> = {},
 ): void {
   // Node always sets `method` on a server's request; it is optional only for client-side messages.
-  const method = request.method ?? 'GET';
+  const method = request.method ?? HttpMethod.Get;
   const ifNoneMatch = request.headers['if-none-match'];
   const { status, headers, body } = documentResponse(document, mediaType, { method, ifNoneMatch }, overrides);
   response.writeHead(status, headers);
@@ -99,5 +100,5 @@ export function answeringMiddleware(
  * @returns E.g. `/.well-known/ai-catalog.json`.
  */
 export function requestPath(request: IncomingMessage): string {
-  return new URL(request.url ?? '/', 'http://localhost').pathname;
+  return new URL(request.url ?? '/', PATH_BASE).pathname;
 }

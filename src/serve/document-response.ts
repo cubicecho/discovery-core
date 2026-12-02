@@ -7,12 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { SERVE_DEFAULTS, type ServeSettings } from '../core/defaults.ts';
-
-/** The methods a discovery document answers. */
-const HttpMethod = { Get: 'GET', Head: 'HEAD', Options: 'OPTIONS' } as const;
-
-/** The statuses a discovery document answers with. */
-const HttpStatus = { Ok: 200, NoContent: 204, NotModified: 304, MethodNotAllowed: 405 } as const;
+import { HttpMethod, HttpStatus } from './http.ts';
 
 /** The `If-None-Match` value that matches any tag. */
 const ANY_TAG = '*';
