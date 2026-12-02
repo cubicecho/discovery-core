@@ -3,6 +3,7 @@
  */
 
 import type { IncomingMessage } from 'node:http';
+import { originOf } from '../core/origin.ts';
 
 /**
  * The `scheme://host[:port]` a request was addressed to, from its `Host` header.
@@ -22,5 +23,5 @@ export function requestOrigin(request: IncomingMessage): string {
   }
   // A TLS socket carries `encrypted: true`; a plain one has no such property.
   const isEncrypted = 'encrypted' in request.socket && request.socket.encrypted === true;
-  return new URL(`${isEncrypted ? 'https' : 'http'}://${host}`).origin;
+  return originOf(isEncrypted, host);
 }

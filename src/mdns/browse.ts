@@ -4,6 +4,7 @@
 
 import { isIPv4 } from 'node:net';
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
+import { originOf } from '../core/origin.ts';
 import type { BonjourService } from './load-bonjour.ts';
 import { acquireResponder } from './responder.ts';
 
@@ -45,7 +46,7 @@ export function toFoundHost<T extends { tls: boolean }>(
   const addresses = service.addresses ?? [];
   // IPv4 first: a link-local IPv6 address needs a zone id a URL can't carry, and not every client resolves .local.
   const address = addresses.find((candidate) => isIPv4(candidate)) ?? service.host;
-  const origin = new URL(`${txt.tls ? 'https' : 'http'}://${address}:${service.port}`).origin;
+  const origin = originOf(txt.tls, `${address}:${service.port}`);
   return { name: service.name, host: service.host, port: service.port, addresses, txt, origin };
 }
 
