@@ -6,7 +6,7 @@
  */
 
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
-import { errorReporter } from './report-error.ts';
+import { errorReporter, toError } from './report-error.ts';
 
 /**
  * What one read of a host's document gave.
@@ -105,7 +105,7 @@ export function createEntryTracker<H extends { name: string }, E>(
     try {
       handler?.(entry);
     } catch (error) {
-      report(error instanceof Error ? error : new Error(String(error)));
+      report(toError(error));
     }
   };
 
@@ -114,7 +114,7 @@ export function createEntryTracker<H extends { name: string }, E>(
     try {
       read = await source.readHost(host);
     } catch (error) {
-      report(error instanceof Error ? error : new Error(String(error)));
+      report(toError(error));
       return;
     }
     const isStale = isClosed || hosts.get(host.name) !== host;
