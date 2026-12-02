@@ -74,7 +74,8 @@ export async function fetchJson(
   let text: string;
   try {
     const response = await fetchImpl(url, { headers: { Accept: accept }, signal });
-    if (response.ok === false) {
+    const requestFailed = response.ok === false;
+    if (requestFailed) {
       await response.body?.cancel();
       throw new DocumentFetchError(
         `${url} answered ${response.status} ${response.statusText}`.trim(),

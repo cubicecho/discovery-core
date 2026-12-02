@@ -3,6 +3,7 @@
  */
 
 import type { IncomingMessage } from 'node:http';
+import { originOf } from '../core/origin.ts';
 
 /**
  * The `scheme://host[:port]` a request was addressed to, from its `Host` header.
@@ -18,9 +19,11 @@ import type { IncomingMessage } from 'node:http';
 export function requestOrigin(request: IncomingMessage): string {
   const { host } = request.headers;
   if (!host) {
-    throw new Error('The request has no Host header, so the URL it reached cannot be known');
+    throw new Error(
+      'The request has no Host header, so the URL it reached cannot be known; send one, or name the URLs from configuration instead',
+    );
   }
   // A TLS socket carries `encrypted: true`; a plain one has no such property.
   const isEncrypted = 'encrypted' in request.socket && request.socket.encrypted === true;
-  return new URL(`${isEncrypted ? 'https' : 'http'}://${host}`).origin;
+  return originOf(isEncrypted, host);
 }

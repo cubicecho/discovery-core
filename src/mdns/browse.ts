@@ -3,8 +3,10 @@
  */
 
 import { isIPv4 } from 'node:net';
+import { setTimeout } from 'node:timers/promises';
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
-import type { BonjourService } from './load-bonjour.ts';
+import { originOf } from '../core/origin.ts';
+import { BonjourEvent, type BonjourService } from './load-bonjour.ts';
 import { acquireResponder } from './responder.ts';
 
 /** What a found service has that a host reader reads. */
@@ -45,7 +47,7 @@ export function toFoundHost<T extends { tls: boolean }>(
   const addresses = service.addresses ?? [];
   // IPv4 first: a link-local IPv6 address needs a zone id a URL can't carry, and not every client resolves .local.
   const address = addresses.find((candidate) => isIPv4(candidate)) ?? service.host;
-  const origin = new URL(`${txt.tls ? 'https' : 'http'}://${address}:${service.port}`).origin;
+  const origin = originOf(txt.tls, `${address}:${service.port}`);
   return { name: service.name, host: service.host, port: service.port, addresses, txt, origin };
 }
 
@@ -103,10 +105,10 @@ export async function watchServices<H>(
   const lease = await acquireResponder(handlers.onError);
   const browser = lease.find({ type: browse.type });
   const report = (service: BonjourService) => handlers.onUp(browse.toHost(service));
-  browser.on('up', report);
-  browser.on('txt-update', report);
-  browser.on('srv-update', report);
-  browser.on('down', (service) => handlers.onDown?.(browse.toHost(service)));
+  browser.on(BonjourEvent.Up, report);
+  browser.on(BonjourEvent.TxtUpdate, report);
+  browser.on(BonjourEvent.SrvUpdate, report);
+  browser.on(BonjourEvent.Down, (service) => handlers.onDown?.(browse.toHost(service)));
   return {
     hosts: () => browser.services.map(browse.toHost),
     stop: () => {
@@ -128,7 +130,7 @@ export async function watchServices<H>(
 export async function findServices<H>(browse: ServiceBrowse<H>, overrides: Partial<MdnsSettings> = {}): Promise<H[]> {
   const { browseMs } = { ...MDNS_DEFAULTS, ...overrides };
   const watch = await watchServices(browse, { onUp: () => undefined });
-  await new Promise((resolve) => setTimeout(resolve, browseMs));
+  await setTimeout(browseMs);
   const hosts = watch.hosts();
   await watch.stop();
   return hosts;

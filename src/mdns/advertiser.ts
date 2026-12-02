@@ -3,6 +3,10 @@
  */
 
 import type { Advertisement } from './advertise-service.ts';
+import { toError } from './report-error.ts';
+
+/** What every line the advertiser logs starts with. */
+const LOG_PREFIX = 'LAN discovery: ';
 
 /** What every advertiser's options carry, whatever the service type. */
 export interface AdvertiserOptions {
@@ -60,12 +64,12 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
     const stopping = current;
     current = null;
     await stopping.stop();
-    deps.log('LAN discovery: stopped advertising');
+    deps.log(`${LOG_PREFIX}stopped advertising`);
   };
 
   const apply = async (): Promise<void> => {
-    const isWanted = deps.isWanted();
-    if (isWanted === false) {
+    const isUnwanted = deps.isWanted() === false;
+    if (isUnwanted) {
       await stop();
       return;
     }
@@ -74,10 +78,10 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
     }
     const options = deps.options();
     try {
-      current = await deps.start({ onError: (error) => deps.log(`LAN discovery: ${error.message}`), ...options });
-      deps.log(`LAN discovery: advertising "${options.name}" on port ${options.port}`);
+      current = await deps.start({ onError: (error) => deps.log(`${LOG_PREFIX}${error.message}`), ...options });
+      deps.log(`${LOG_PREFIX}advertising "${options.name}" on port ${options.port}`);
     } catch (error) {
-      deps.log(`LAN discovery: could not advertise: ${error instanceof Error ? error.message : String(error)}`);
+      deps.log(`${LOG_PREFIX}could not advertise: ${toError(error).message}`);
     }
   };
 

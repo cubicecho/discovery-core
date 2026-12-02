@@ -3,6 +3,7 @@
  */
 
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
+import { BonjourEvent } from './load-bonjour.ts';
 import { ownMdnsHostname } from './own-service.ts';
 import { errorReporter } from './report-error.ts';
 import { acquireResponder } from './responder.ts';
@@ -21,7 +22,7 @@ export class AdvertiseError extends Error {
    */
   constructor(message: string, serviceName: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = 'AdvertiseError';
+    this.name = new.target.name;
     this.serviceName = serviceName;
   }
 }
@@ -72,7 +73,8 @@ export async function advertiseService(
   let isUp = false;
   const reportLater = errorReporter(announcement.onError);
   const lease = await acquireResponder((error) => {
-    if (isUp === false) {
+    const isStarting = isUp === false;
+    if (isStarting) {
       rejectStart(error);
       return;
     }
@@ -92,7 +94,7 @@ export async function advertiseService(
           ),
         );
       }, announceTimeoutMs);
-      service.once('up', () => {
+      service.once(BonjourEvent.Up, () => {
         clearTimeout(timer);
         isUp = true;
         resolve();

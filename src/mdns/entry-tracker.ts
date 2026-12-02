@@ -6,7 +6,7 @@
  */
 
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
-import { errorReporter } from './report-error.ts';
+import { errorReporter, toError } from './report-error.ts';
 
 /**
  * What one read of a host's document gave.
@@ -105,7 +105,7 @@ export function createEntryTracker<H extends { name: string }, E>(
     try {
       handler?.(entry);
     } catch (error) {
-      report(error instanceof Error ? error : new Error(String(error)));
+      report(toError(error));
     }
   };
 
@@ -114,11 +114,11 @@ export function createEntryTracker<H extends { name: string }, E>(
     try {
       read = await source.readHost(host);
     } catch (error) {
-      report(error instanceof Error ? error : new Error(String(error)));
+      report(toError(error));
       return;
     }
-    const isCurrent = isClosed === false && hosts.get(host.name) === host;
-    if (isCurrent === false) {
+    const isStale = isClosed || hosts.get(host.name) !== host;
+    if (isStale) {
       return;
     }
     for (const failure of read.failures) {
@@ -134,7 +134,8 @@ export function createEntryTracker<H extends { name: string }, E>(
     for (const [key, entry] of previous) {
       const hasFailed = next.has(key) === false && read.isFailed?.(entry) === true;
       const count = (failedBefore.get(key) ?? 0) + 1;
-      if (hasFailed && count < entryFailureLimit) {
+      const isKeptThroughFailure = hasFailed && count < entryFailureLimit;
+      if (isKeptThroughFailure) {
         failedNow.set(key, count);
         next.set(key, entry);
       }
@@ -142,7 +143,8 @@ export function createEntryTracker<H extends { name: string }, E>(
     failed.set(host.name, failedNow);
     known.set(host.name, next);
     for (const [key, entry] of previous) {
-      if (next.has(key) === false) {
+      const isGone = next.has(key) === false;
+      if (isGone) {
         notify(handlers.onDown, entry);
       }
     }

@@ -130,7 +130,8 @@ function inTurn<T>(slot: ResponderSlot, step: () => Promise<T>): Promise<T> {
  * @returns true when it can register records and respond with them.
  */
 function isRecordServer(value: unknown): value is RecordServer {
-  if (typeof value !== 'object' || value === null) {
+  const isPrimitive = typeof value !== 'object' || value === null;
+  if (isPrimitive) {
     return false;
   }
   const hasRegister = 'register' in value && typeof value.register === 'function';
@@ -168,8 +169,8 @@ function recordKey(record: ServiceRecord): string {
  */
 function restoreShared(bonjour: Bonjour, stopped: ServiceRecord[], remaining: BonjourService[]): Promise<void> {
   const server: unknown = Reflect.get(bonjour, 'server');
-  const hasRemaining = remaining.length > 0;
-  if (hasRemaining === false || isRecordServer(server) === false) {
+  const hasNothingToRestore = remaining.length === 0 || isRecordServer(server) === false;
+  if (hasNothingToRestore) {
     return Promise.resolve();
   }
   const records = remaining.flatMap((service) => service.records());
@@ -196,13 +197,14 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
       const Bonjour = await loadBonjour();
       const listeners = new Set<(error: Error) => void>();
       const report = (error: Error) => {
-        if (listeners.size === 0) {
-          process.emitWarning(error);
+        const hasListeners = listeners.size > 0;
+        if (hasListeners) {
+          for (const listener of listeners) {
+            listener(error);
+          }
           return;
         }
-        for (const listener of listeners) {
-          listener(error);
-        }
+        process.emitWarning(error);
       };
       slot.current = { bonjour: new Bonjour({}, report), holders: 0, listeners, services: new Set() };
     }
@@ -215,8 +217,8 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
     let isReleased = false;
 
     const unpublish = async (service: BonjourService): Promise<void> => {
-      const isOwn = own.delete(service);
-      if (isOwn === false) {
+      const isForeign = own.delete(service) === false;
+      if (isForeign) {
         return;
       }
       shared.services.delete(service);
@@ -245,8 +247,8 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
             shared.listeners.delete(onError);
           }
           shared.holders -= 1;
-          const isLast = shared.holders === 0;
-          if (isLast === false) {
+          const isStillHeld = shared.holders > 0;
+          if (isStillHeld) {
             return;
           }
           slot.current = null;
