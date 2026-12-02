@@ -84,8 +84,8 @@ export function documentResponse(
   if (method === HttpMethod.Options) {
     return { status: HttpStatus.NoContent, headers: { ...CORS_HEADERS }, body: '' };
   }
-  const isReadMethod = method === HttpMethod.Get || method === HttpMethod.Head;
-  if (isReadMethod === false) {
+  const isUnsupportedMethod = method !== HttpMethod.Get && method !== HttpMethod.Head;
+  if (isUnsupportedMethod) {
     return { status: HttpStatus.MethodNotAllowed, headers: { ...CORS_HEADERS, Allow: ALLOWED_METHODS }, body: '' };
   }
 

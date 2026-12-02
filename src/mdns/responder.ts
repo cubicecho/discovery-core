@@ -168,8 +168,8 @@ function recordKey(record: ServiceRecord): string {
  */
 function restoreShared(bonjour: Bonjour, stopped: ServiceRecord[], remaining: BonjourService[]): Promise<void> {
   const server: unknown = Reflect.get(bonjour, 'server');
-  const hasRemaining = remaining.length > 0;
-  if (hasRemaining === false || isRecordServer(server) === false) {
+  const hasNothingToRestore = remaining.length === 0 || isRecordServer(server) === false;
+  if (hasNothingToRestore) {
     return Promise.resolve();
   }
   const records = remaining.flatMap((service) => service.records());
@@ -215,8 +215,8 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
     let isReleased = false;
 
     const unpublish = async (service: BonjourService): Promise<void> => {
-      const isOwn = own.delete(service);
-      if (isOwn === false) {
+      const isForeign = own.delete(service) === false;
+      if (isForeign) {
         return;
       }
       shared.services.delete(service);
@@ -245,8 +245,8 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
             shared.listeners.delete(onError);
           }
           shared.holders -= 1;
-          const isLast = shared.holders === 0;
-          if (isLast === false) {
+          const isStillHeld = shared.holders > 0;
+          if (isStillHeld) {
             return;
           }
           slot.current = null;

@@ -82,7 +82,8 @@ export function answeringMiddleware(
   return (request, response, next) => {
     answer(request, response).then(
       (answered) => {
-        if (answered === false) {
+        const wasDeclined = answered === false;
+        if (wasDeclined) {
           next();
         }
       },

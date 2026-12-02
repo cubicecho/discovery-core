@@ -117,8 +117,8 @@ export function createEntryTracker<H extends { name: string }, E>(
       report(error instanceof Error ? error : new Error(String(error)));
       return;
     }
-    const isCurrent = isClosed === false && hosts.get(host.name) === host;
-    if (isCurrent === false) {
+    const isStale = isClosed || hosts.get(host.name) !== host;
+    if (isStale) {
       return;
     }
     for (const failure of read.failures) {
@@ -142,7 +142,8 @@ export function createEntryTracker<H extends { name: string }, E>(
     failed.set(host.name, failedNow);
     known.set(host.name, next);
     for (const [key, entry] of previous) {
-      if (next.has(key) === false) {
+      const isGone = next.has(key) === false;
+      if (isGone) {
         notify(handlers.onDown, entry);
       }
     }

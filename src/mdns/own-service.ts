@@ -82,8 +82,8 @@ export function isOwnService(
   ownPort: number,
   machine: ThisMachine = thisMachine(),
 ): boolean {
-  const isOwnPort = found.port === ownPort;
-  if (isOwnPort === false) {
+  const isOtherPort = found.port !== ownPort;
+  if (isOtherPort) {
     return false;
   }
   const isOwnHostname = normalizeHost(found.host) === normalizeHost(machine.host);

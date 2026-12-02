@@ -72,7 +72,8 @@ export async function advertiseService(
   let isUp = false;
   const reportLater = errorReporter(announcement.onError);
   const lease = await acquireResponder((error) => {
-    if (isUp === false) {
+    const isStarting = isUp === false;
+    if (isStarting) {
       rejectStart(error);
       return;
     }

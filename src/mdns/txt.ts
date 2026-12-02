@@ -35,7 +35,8 @@ export function isLocalPath(value: unknown): value is string {
  */
 export function assertLocalPaths(paths: readonly string[]): void {
   for (const path of paths) {
-    if (isLocalPath(path) === false) {
+    const isUnsafe = isLocalPath(path) === false;
+    if (isUnsafe) {
       throw new Error(
         `An advertised path starts with a single "/" and has no backslash, tab or line break; got "${path}"`,
       );

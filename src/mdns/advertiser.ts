@@ -64,8 +64,8 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
   };
 
   const apply = async (): Promise<void> => {
-    const isWanted = deps.isWanted();
-    if (isWanted === false) {
+    const isUnwanted = deps.isWanted() === false;
+    if (isUnwanted) {
       await stop();
       return;
     }
