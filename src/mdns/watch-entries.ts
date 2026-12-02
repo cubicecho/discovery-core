@@ -28,8 +28,7 @@ export interface EntryWatch<E> {
  * @param browse - The service type, and how to read a found service.
  * @param source - Reads a host's document, and keys and fingerprints entries.
  * @param handlers - Told about entries and errors.
- * @param [overrides] - mDNS settings to change; `refreshMs` is how often documents are re-read, and `entryFailureLimit` how many failed
- *   reads in a row an entry survives.
+ * @param [overrides] - mDNS settings to change; reads `refreshMs` and `entryFailureLimit`.
  * @returns The watch, to stop when done.
  * @throws If bonjour-service is not installed.
  *

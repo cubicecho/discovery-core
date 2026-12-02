@@ -19,7 +19,9 @@ import { originOf } from '../core/origin.ts';
 export function requestOrigin(request: IncomingMessage): string {
   const { host } = request.headers;
   if (!host) {
-    throw new Error('The request has no Host header, so the URL it reached cannot be known');
+    throw new Error(
+      'The request has no Host header, so the URL it reached cannot be known; send one, or name the URLs from configuration instead',
+    );
   }
   // A TLS socket carries `encrypted: true`; a plain one has no such property.
   const isEncrypted = 'encrypted' in request.socket && request.socket.encrypted === true;
