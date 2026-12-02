@@ -7,16 +7,16 @@ removed. Nothing here changes the public API or behaviour.
 
 | ID | Kind | What it does | Buys | Needs | Status |
 |---|---|---|---|---|---|
-| R1 | Refactor [readability] | Each branch that tests a negative tests a positively named const instead of `x === false` | P20 across 12 checks | — | approved |
-| R2 | Refactor [readability] | Combined or inline conditions get a name before they are tested | P1 | — | approved |
-| R3 | Refactor [reuse] | One `toError` helper turns a caught value into an `Error` | Three copies become one | — | approved |
-| R4 | Refactor [consistency] | The HTTP method and status words move to one serve module, and the handler uses them | No repeated `'GET'` | — | approved |
-| R5 | Refactor [reuse] | Serving and mDNS share one scheme vocabulary and one way to build an origin | Two copies become one | — | approved |
-| R6 | Refactor [consistency] | bonjour-service event names and the advertiser's log prefix are named once | P16 | — | approved |
-| R7 | Refactor [consistency] | Every error class sets its `name` from `new.target` | One way to name errors | — | approved |
-| R8 | Refactor [readability] | A timed browse waits with `node:timers/promises` | A delay reads as a delay | — | approved |
-| D1 | Docs | One wrapped `@param` tag fits on a line, and a thrown message says how to fix it | Tag syntax and P3 | — | approved |
-| T1 | Test [consistency] | Tests use the HTTP vocabulary rather than its words | P16 in tests | R4 | approved |
+| R1 | Refactor [readability] | Each branch that tests a negative tests a positively named const instead of `x === false` | P20 across 12 checks | — | done |
+| R2 | Refactor [readability] | Combined or inline conditions get a name before they are tested | P1 | — | done |
+| R3 | Refactor [reuse] | One `toError` helper turns a caught value into an `Error` | Three copies become one | — | done |
+| R4 | Refactor [consistency] | The HTTP method and status words move to one serve module, and the handler uses them | No repeated `'GET'` | — | done |
+| R5 | Refactor [reuse] | Serving and mDNS share one scheme vocabulary and one way to build an origin | Two copies become one | — | done |
+| R6 | Refactor [consistency] | bonjour-service event names and the advertiser's log prefix are named once | P16 | — | done |
+| R7 | Refactor [consistency] | Every error class sets its `name` from `new.target` | One way to name errors | — | done |
+| R8 | Refactor [readability] | A timed browse waits with `node:timers/promises` | A delay reads as a delay | — | done |
+| D1 | Docs | One wrapped `@param` tag fits on a line, and a thrown message says how to fix it | Tag syntax and P3 | — | done |
+| T1 | Test [consistency] | Tests use the HTTP vocabulary rather than its words | P16 in tests | R4 | done |
 
 ## Conventions
 
