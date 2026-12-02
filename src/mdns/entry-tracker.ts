@@ -134,7 +134,8 @@ export function createEntryTracker<H extends { name: string }, E>(
     for (const [key, entry] of previous) {
       const hasFailed = next.has(key) === false && read.isFailed?.(entry) === true;
       const count = (failedBefore.get(key) ?? 0) + 1;
-      if (hasFailed && count < entryFailureLimit) {
+      const isKeptThroughFailure = hasFailed && count < entryFailureLimit;
+      if (isKeptThroughFailure) {
         failedNow.set(key, count);
         next.set(key, entry);
       }

@@ -130,7 +130,8 @@ function inTurn<T>(slot: ResponderSlot, step: () => Promise<T>): Promise<T> {
  * @returns true when it can register records and respond with them.
  */
 function isRecordServer(value: unknown): value is RecordServer {
-  if (typeof value !== 'object' || value === null) {
+  const isPrimitive = typeof value !== 'object' || value === null;
+  if (isPrimitive) {
     return false;
   }
   const hasRegister = 'register' in value && typeof value.register === 'function';
@@ -196,13 +197,14 @@ export function acquireResponder(onError?: (error: Error) => void): Promise<Resp
       const Bonjour = await loadBonjour();
       const listeners = new Set<(error: Error) => void>();
       const report = (error: Error) => {
-        if (listeners.size === 0) {
-          process.emitWarning(error);
+        const hasListeners = listeners.size > 0;
+        if (hasListeners) {
+          for (const listener of listeners) {
+            listener(error);
+          }
           return;
         }
-        for (const listener of listeners) {
-          listener(error);
-        }
+        process.emitWarning(error);
       };
       slot.current = { bonjour: new Bonjour({}, report), holders: 0, listeners, services: new Set() };
     }

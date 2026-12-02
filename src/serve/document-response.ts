@@ -14,6 +14,9 @@ const HttpMethod = { Get: 'GET', Head: 'HEAD', Options: 'OPTIONS' } as const;
 /** The statuses a discovery document answers with. */
 const HttpStatus = { Ok: 200, NoContent: 204, NotModified: 304, MethodNotAllowed: 405 } as const;
 
+/** The `If-None-Match` value that matches any tag. */
+const ANY_TAG = '*';
+
 /** What `Allow` lists on a 405. */
 const ALLOWED_METHODS = [HttpMethod.Get, HttpMethod.Head, HttpMethod.Options].join(', ');
 
@@ -60,7 +63,11 @@ function entityTag(body: string): string {
  */
 function matchesEntityTag(ifNoneMatch: string, tag: string): boolean {
   const opaque = (value: string) => value.trim().replace(/^W\//, '');
-  return ifNoneMatch.split(',').some((candidate) => candidate.trim() === '*' || opaque(candidate) === opaque(tag));
+  return ifNoneMatch.split(',').some((candidate) => {
+    const isWildcard = candidate.trim() === ANY_TAG;
+    const isSameTag = opaque(candidate) === opaque(tag);
+    return isWildcard || isSameTag;
+  });
 }
 
 /**
@@ -102,5 +109,6 @@ export function documentResponse(
     'Content-Type': mediaType,
     'Content-Length': String(Buffer.byteLength(body)),
   };
-  return { status: HttpStatus.Ok, headers, body: method === HttpMethod.Head ? '' : body };
+  const isHead = method === HttpMethod.Head;
+  return { status: HttpStatus.Ok, headers, body: isHead ? '' : body };
 }
