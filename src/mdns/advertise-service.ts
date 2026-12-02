@@ -2,13 +2,10 @@
  * Advertising one DNS-SD service on the local network, on the process's shared responder.
  */
 
-import { hostname } from 'node:os';
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
+import { ownMdnsHostname } from './own-service.ts';
 import { errorReporter } from './report-error.ts';
 import { acquireResponder } from './responder.ts';
-
-/** The domain every mDNS hostname lives under. */
-const MDNS_DOMAIN = '.local';
 
 /** The announcement did not go out in time, most often because the name is already in use on the network. */
 export class AdvertiseError extends Error {
@@ -69,7 +66,7 @@ export async function advertiseService(
   overrides: Partial<MdnsSettings> = {},
 ): Promise<Advertisement> {
   const { announceTimeoutMs } = { ...MDNS_DEFAULTS, ...overrides };
-  const { type, name, port, txt, host = `${hostname()}${MDNS_DOMAIN}` } = announcement;
+  const { type, name, port, txt, host = ownMdnsHostname() } = announcement;
 
   let rejectStart: (error: Error) => void = () => undefined;
   let isUp = false;
