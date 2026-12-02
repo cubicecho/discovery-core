@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SERVE_DEFAULTS } from '../../src/core/defaults.ts';
 import { documentResponse } from '../../src/serve/document-response.ts';
+import { HttpMethod, HttpStatus } from '../../src/serve/http.ts';
 
 /** A media type for the tests' document. */
 const SERVER_CARD_MEDIA_TYPE = 'application/mcp-server-card+json';
@@ -14,8 +15,8 @@ function respond(method: string, ifNoneMatch?: string) {
 
 describe('documentResponse', () => {
   it('serves the JSON with the media type, open CORS, caching and an ETag', () => {
-    const { status, headers, body } = respond('GET');
-    expect(status).toBe(200);
+    const { status, headers, body } = respond(HttpMethod.Get);
+    expect(status).toBe(HttpStatus.Ok);
     expect(JSON.parse(body)).toEqual(card);
     expect(headers).toMatchObject({
       'Content-Type': SERVER_CARD_MEDIA_TYPE,
@@ -28,9 +29,9 @@ describe('documentResponse', () => {
   });
 
   it('gives the same document the same ETag, and a changed one a new ETag', () => {
-    const changed = documentResponse({ ...card, version: '9.9.9' }, SERVER_CARD_MEDIA_TYPE, { method: 'GET' });
-    expect(respond('GET').headers.ETag).toBe(respond('GET').headers.ETag);
-    expect(changed.headers.ETag).not.toBe(respond('GET').headers.ETag);
+    const changed = documentResponse({ ...card, version: '9.9.9' }, SERVER_CARD_MEDIA_TYPE, { method: HttpMethod.Get });
+    expect(respond(HttpMethod.Get).headers.ETag).toBe(respond(HttpMethod.Get).headers.ETag);
+    expect(changed.headers.ETag).not.toBe(respond(HttpMethod.Get).headers.ETag);
   });
 
   it.each([
@@ -39,38 +40,43 @@ describe('documentResponse', () => {
     ['a list holding it', (tag: string) => `"other", ${tag}`],
     ['a star', () => '*'],
   ])('answers 304 with no body for %s', (_label, header) => {
-    const { headers } = respond('GET');
-    const notModified = respond('GET', header(headers.ETag ?? ''));
-    expect(notModified.status).toBe(304);
+    const { headers } = respond(HttpMethod.Get);
+    const notModified = respond(HttpMethod.Get, header(headers.ETag ?? ''));
+    expect(notModified.status).toBe(HttpStatus.NotModified);
     expect(notModified.body).toBe('');
     expect(notModified.headers.ETag).toBe(headers.ETag);
   });
 
   it('answers 200 for a stale tag', () => {
-    expect(respond('GET', '"stale"').status).toBe(200);
+    expect(respond(HttpMethod.Get, '"stale"').status).toBe(HttpStatus.Ok);
   });
 
   it('answers HEAD with the headers and no body', () => {
     const head = respond('head');
-    expect(head.status).toBe(200);
+    expect(head.status).toBe(HttpStatus.Ok);
     expect(head.body).toBe('');
-    expect(head.headers['Content-Length']).toBe(respond('GET').headers['Content-Length']);
+    expect(head.headers['Content-Length']).toBe(respond(HttpMethod.Get).headers['Content-Length']);
   });
 
   it('answers a CORS preflight with 204', () => {
-    const preflight = respond('OPTIONS');
-    expect(preflight.status).toBe(204);
-    expect(preflight.headers['Access-Control-Allow-Methods']).toBe('GET');
+    const preflight = respond(HttpMethod.Options);
+    expect(preflight.status).toBe(HttpStatus.NoContent);
+    expect(preflight.headers['Access-Control-Allow-Methods']).toBe(HttpMethod.Get);
   });
 
   it('answers other methods with 405 and Allow', () => {
     const post = respond('POST');
-    expect(post.status).toBe(405);
+    expect(post.status).toBe(HttpStatus.MethodNotAllowed);
     expect(post.headers.Allow).toBe('GET, HEAD, OPTIONS');
   });
 
   it('takes a max age override', () => {
-    const { headers } = documentResponse(card, SERVER_CARD_MEDIA_TYPE, { method: 'GET' }, { maxAgeSeconds: 60 });
+    const { headers } = documentResponse(
+      card,
+      SERVER_CARD_MEDIA_TYPE,
+      { method: HttpMethod.Get },
+      { maxAgeSeconds: 60 },
+    );
     expect(headers['Cache-Control']).toBe('public, max-age=60');
   });
 });
