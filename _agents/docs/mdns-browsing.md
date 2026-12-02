@@ -91,4 +91,5 @@ await watch.stop();
 - An `onUp` or `onDown` that throws is reported through `onError`, and the other entries are still reported. A promise it returns isn't awaited, so catch inside an async handler.
 - `createEntryTracker` is the same logic without mDNS, driven by `hostUp` and `hostDown`, for tests or another source of hosts.
 
-A process that also advertises sees itself; skip its own instance name. Anything on the LAN can advertise, so decide what to connect to by policy, not by name.
+A process that also advertises sees itself. Skip its own instance name, and also any host for which `isOwnService(host, ownPort)` is true: announced from this machine (its mDNS name or one of its interface addresses) on the port the process advertises. Other services on the same machine use other ports, so they are still found.
+Anything on the LAN can advertise, so decide what to connect to by policy, not by name.
