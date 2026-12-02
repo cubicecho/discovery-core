@@ -3,6 +3,7 @@
  */
 
 import { isIPv4 } from 'node:net';
+import { setTimeout } from 'node:timers/promises';
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
 import { originOf } from '../core/origin.ts';
 import { BonjourEvent, type BonjourService } from './load-bonjour.ts';
@@ -129,7 +130,7 @@ export async function watchServices<H>(
 export async function findServices<H>(browse: ServiceBrowse<H>, overrides: Partial<MdnsSettings> = {}): Promise<H[]> {
   const { browseMs } = { ...MDNS_DEFAULTS, ...overrides };
   const watch = await watchServices(browse, { onUp: () => undefined });
-  await new Promise((resolve) => setTimeout(resolve, browseMs));
+  await setTimeout(browseMs);
   const hosts = watch.hosts();
   await watch.stop();
   return hosts;
