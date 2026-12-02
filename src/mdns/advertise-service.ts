@@ -3,6 +3,7 @@
  */
 
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
+import { BonjourEvent } from './load-bonjour.ts';
 import { ownMdnsHostname } from './own-service.ts';
 import { errorReporter } from './report-error.ts';
 import { acquireResponder } from './responder.ts';
@@ -93,7 +94,7 @@ export async function advertiseService(
           ),
         );
       }, announceTimeoutMs);
-      service.once('up', () => {
+      service.once(BonjourEvent.Up, () => {
         clearTimeout(timer);
         isUp = true;
         resolve();

@@ -10,6 +10,11 @@ export type Bonjour = BonjourModule.Bonjour;
 /** A service bonjour-service published or found. */
 export type BonjourService = BonjourModule.Service;
 
+/** The events bonjour-service emits on a published service or a browser. */
+export const BonjourEvent = { Up: 'up', Down: 'down', TxtUpdate: 'txt-update', SrvUpdate: 'srv-update' } as const;
+/** One of the events bonjour-service emits. */
+export type BonjourEvent = (typeof BonjourEvent)[keyof typeof BonjourEvent];
+
 /**
  * Imports bonjour-service on first use, so the rest of this package works without it.
  *

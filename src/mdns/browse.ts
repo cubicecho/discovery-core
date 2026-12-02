@@ -5,7 +5,7 @@
 import { isIPv4 } from 'node:net';
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
 import { originOf } from '../core/origin.ts';
-import type { BonjourService } from './load-bonjour.ts';
+import { BonjourEvent, type BonjourService } from './load-bonjour.ts';
 import { acquireResponder } from './responder.ts';
 
 /** What a found service has that a host reader reads. */
@@ -104,10 +104,10 @@ export async function watchServices<H>(
   const lease = await acquireResponder(handlers.onError);
   const browser = lease.find({ type: browse.type });
   const report = (service: BonjourService) => handlers.onUp(browse.toHost(service));
-  browser.on('up', report);
-  browser.on('txt-update', report);
-  browser.on('srv-update', report);
-  browser.on('down', (service) => handlers.onDown?.(browse.toHost(service)));
+  browser.on(BonjourEvent.Up, report);
+  browser.on(BonjourEvent.TxtUpdate, report);
+  browser.on(BonjourEvent.SrvUpdate, report);
+  browser.on(BonjourEvent.Down, (service) => handlers.onDown?.(browse.toHost(service)));
   return {
     hosts: () => browser.services.map(browse.toHost),
     stop: () => {
