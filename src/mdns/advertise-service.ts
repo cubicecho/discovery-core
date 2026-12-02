@@ -22,7 +22,7 @@ export class AdvertiseError extends Error {
    */
   constructor(message: string, serviceName: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = 'AdvertiseError';
+    this.name = new.target.name;
     this.serviceName = serviceName;
   }
 }
