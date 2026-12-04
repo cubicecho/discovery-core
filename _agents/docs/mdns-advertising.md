@@ -29,6 +29,19 @@ It resolves once the announcement has gone out, and rejects with `AdvertiseError
 
 `type` has no underscores or protocol. `host` defaults to the machine's hostname plus `.local`. In a container, use host networking: Docker's default bridge drops multicast.
 
+## Instance names
+
+An instance name is one DNS label: at most 63 bytes of UTF-8. bonjour-service also announces each `.` as a `-`, so a watcher sees another name than the one given. Pass a name built from a hostname, a title or a user's input through `fitInstanceName` before advertising it, and compare what a watch finds with the fitted name, so the process recognises itself:
+
+```ts
+import { hostname } from 'node:os';
+import { fitInstanceName } from '@cubicecho/discovery-core/mdns';
+
+const name = fitInstanceName(`Skills on ${hostname()}`); // 'Skills on nas-lan', or a long one cut to 63 bytes with ~ and a hash
+```
+
+`assertInstanceName(name)` throws for a name that wouldn't go on the wire as it is: empty, over 63 bytes, or with a dot.
+
 ## Follow a setting
 
 `createAdvertiser` starts and stops the announcement to match a setting. Nothing is announced until the first `sync()`.

@@ -1,0 +1,77 @@
+/**
+ * Keeping an mDNS instance name to what goes on the wire: one DNS label, with no dot.
+ */
+
+import { createHash } from 'node:crypto';
+import { INSTANCE_NAME_MAX_BYTES } from '../core/consts.ts';
+
+/** How many hex characters of the full name's hash end a shortened name, keeping it unique. */
+const HASH_CHARS = 6;
+
+/** What separates a shortened name from its hash. */
+const CUT_MARK = '~';
+
+/** Every dot; bonjour-service announces each as a `-`. */
+const DOTS = /\./g;
+
+/** What bonjour-service puts on the wire for a dot. */
+const DOT_ON_THE_WIRE = '-';
+
+/**
+ * The UTF-8 length of a string.
+ *
+ * @param text - Any text.
+ * @returns Its length in bytes.
+ */
+function byteLength(text: string): number {
+  return Buffer.byteLength(text, 'utf8');
+}
+
+/**
+ * Throws unless a name goes on the wire as it is: one DNS label, and no dot.
+ *
+ * @param name - An instance name.
+ * @throws If it is empty, longer than `INSTANCE_NAME_MAX_BYTES` in UTF-8, or has a dot, which bonjour-service
+ * would announce as a `-`, so watchers would see another name than the one given.
+ */
+export function assertInstanceName(name: string): void {
+  const bytes = byteLength(name);
+  const isOutOfRange = bytes === 0 || bytes > INSTANCE_NAME_MAX_BYTES;
+  if (isOutOfRange) {
+    throw new Error(
+      `the instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES} (fitInstanceName shortens one)`,
+    );
+  }
+  if (name.includes('.')) {
+    throw new Error(`the instance name "${name}" has a dot, which is announced as "-" (fitInstanceName replaces it)`);
+  }
+}
+
+/**
+ * The name as it goes on the wire: dots turned into `-`, as bonjour-service announces them, and the name itself
+ * when it then fits in one DNS label, or else its start, `~` and 6 hex characters of its hash, so two long names
+ * that start alike stay apart.
+ *
+ * @param name - The instance name wanted, e.g. `MCP Router on nas.lan: w/a-long-workspace-name`.
+ * @returns At most `INSTANCE_NAME_MAX_BYTES` bytes, cut between characters, never inside one.
+ *
+ * @remarks
+ * Pass every name through it before advertising, and compare a watch's names with the fitted ones, so a process
+ * recognises its own announcements.
+ */
+export function fitInstanceName(name: string): string {
+  const onTheWire = name.replace(DOTS, DOT_ON_THE_WIRE);
+  if (byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES) {
+    return onTheWire;
+  }
+  const suffix = `${CUT_MARK}${createHash('sha256').update(name).digest('hex').slice(0, HASH_CHARS)}`;
+  const room = INSTANCE_NAME_MAX_BYTES - byteLength(suffix);
+  let start = '';
+  for (const character of onTheWire) {
+    if (byteLength(start + character) > room) {
+      break;
+    }
+    start += character;
+  }
+  return `${start}${suffix}`;
+}

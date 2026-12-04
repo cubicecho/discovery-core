@@ -29,6 +29,7 @@ export {
   type EntryWatchHandlers,
   type HostRead,
 } from './mdns/entry-tracker.ts';
+export { assertInstanceName, fitInstanceName } from './mdns/instance-name.ts';
 export { isOwnService, type ThisMachine, thisMachine } from './mdns/own-service.ts';
 export { acquireResponder, type ResponderLease, responderHolders } from './mdns/responder.ts';
 export {
