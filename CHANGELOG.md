@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/cubicecho/discovery-core/compare/v1.2.0...v1.3.0) (2026-12-04)
+
+
+### Features
+
+* **client:** send a request body and read text with fetchText ([9e446ec](https://github.com/cubicecho/discovery-core/commit/9e446ecf22bd4432421801c9dc47d472012c883c))
+
 # [1.2.0](https://github.com/cubicecho/discovery-core/compare/v1.1.0...v1.2.0) (2026-12-02)
 
 
