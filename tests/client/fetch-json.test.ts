@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { fetchJson } from '../../src/client/fetch-json.ts';
+import { fetchJson, fetchText } from '../../src/client/fetch-json.ts';
 import { DocumentFetchError, InvalidDocumentError } from '../../src/core/errors.ts';
 import { startServer, type TestServer } from '../helpers.ts';
 
@@ -44,5 +44,49 @@ describe('fetchJson', () => {
     await expect(fetchJson(`${server.origin}/x`, 'application/json', { timeoutMs: 100 })).rejects.toThrow(
       /timed out after 100 ms/,
     );
+  });
+});
+
+describe('fetchText', () => {
+  it('sends the method, headers and body, and keeps the media type and headers', async () => {
+    let seen: { method?: string; version?: string; accept?: string; body: string } | undefined;
+    server = await startServer((request, response) => {
+      let body = '';
+      request.on('data', (chunk) => {
+        body += chunk;
+      });
+      request.on('end', () => {
+        seen = {
+          method: request.method,
+          version: request.headers['x-version'] as string | undefined,
+          accept: request.headers.accept,
+          body,
+        };
+        response.writeHead(200, { 'Content-Type': 'Text/Event-Stream; charset=utf-8', 'X-Session': 'abc' });
+        response.end('data: {}\n\n');
+      });
+    });
+    const fetched = await fetchText(
+      `${server.origin}/x`,
+      'text/event-stream',
+      {},
+      {
+        method: 'POST',
+        headers: { 'X-Version': '2', Accept: 'ignored/type' },
+        body: '{"a":1}',
+      },
+    );
+    expect(seen).toEqual({ method: 'POST', version: '2', accept: 'text/event-stream', body: '{"a":1}' });
+    expect(fetched.text).toBe('data: {}\n\n');
+    expect(fetched.mediaType).toBe('text/event-stream');
+    expect(fetched.headers.get('x-session')).toBe('abc');
+  });
+
+  it('gives a null media type when the response declares none', async () => {
+    server = await startServer((_request, response) => {
+      response.removeHeader('content-type');
+      response.end('x');
+    });
+    await expect(fetchText(`${server.origin}/x`, 'text/plain')).resolves.toMatchObject({ mediaType: null });
   });
 });

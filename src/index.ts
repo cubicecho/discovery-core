@@ -8,7 +8,7 @@
  * `@cubicecho/graphql-mdns-discovery`; this package is what they are built on.
  */
 
-export { type FetchOptions, fetchJson } from './client/fetch-json.ts';
+export { type FetchedText, type FetchOptions, fetchJson, fetchText } from './client/fetch-json.ts';
 export {
   FETCH_DEFAULTS,
   type FetchSettings,
