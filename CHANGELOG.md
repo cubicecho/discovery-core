@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/cubicecho/discovery-core/compare/v1.3.0...v1.4.0) (2026-12-04)
+
+
+### Features
+
+* **mdns:** fit an instance name to one DNS label ([7babb91](https://github.com/cubicecho/discovery-core/commit/7babb91278a9a22cc040da20c3d0275ece15e692))
+
 # [1.3.0](https://github.com/cubicecho/discovery-core/compare/v1.2.0...v1.3.0) (2026-12-04)
 
 
