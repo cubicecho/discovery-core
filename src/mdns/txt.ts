@@ -67,3 +67,57 @@ export function readTxtPath(txt: Readonly<Record<string, unknown>> | undefined, 
 export function readTxtFlag(txt: Readonly<Record<string, unknown>> | undefined, key: string): boolean {
   return txt?.[key] === FLAG_ON;
 }
+
+/** What separates the names in a list value, such as `headers`. */
+export const TXT_LIST_SEPARATOR = ',';
+
+/** An HTTP header name: an RFC 9110 token. */
+export const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+
+/**
+ * Checks names about to be advertised in a list value.
+ *
+ * @param names - The names.
+ * @param pattern - What each must match; one with the separator in it never should.
+ * @param what - What a name is, for the message, such as `an HTTP header name`.
+ * @throws If a name does not match.
+ */
+export function assertTxtNames(names: readonly string[], pattern: RegExp, what: string): void {
+  const invalid = names.find((name) => pattern.test(name) === false);
+  if (invalid !== undefined) {
+    throw new Error(`"${invalid}" is not ${what}`);
+  }
+}
+
+/**
+ * Checks header names about to be advertised; never their values, since an announcement is public.
+ *
+ * @param names - The header names.
+ * @throws If a name is not a valid HTTP header name.
+ */
+export function assertHeaderNames(names: readonly string[]): void {
+  assertTxtNames(names, HEADER_NAME_PATTERN, 'an HTTP header name');
+}
+
+/**
+ * Reads a comma-separated list from a TXT record, leaving out anything that doesn't match.
+ *
+ * @param txt - The decoded record, or undefined when the service had none.
+ * @param key - The key of the list.
+ * @param pattern - What a name must match.
+ * @returns The names, trimmed, in the order given; empty when the key is missing.
+ */
+export function readTxtList(
+  txt: Readonly<Record<string, unknown>> | undefined,
+  key: string,
+  pattern: RegExp,
+): string[] {
+  const value = txt?.[key];
+  if (typeof value !== 'string') {
+    return [];
+  }
+  return value
+    .split(TXT_LIST_SEPARATOR)
+    .map((name) => name.trim())
+    .filter((name) => pattern.test(name));
+}

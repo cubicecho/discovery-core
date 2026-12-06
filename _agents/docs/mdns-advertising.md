@@ -65,6 +65,30 @@ await advertiser.close(); // on shutdown
 
 Name the options type: without it, TypeScript infers it from `options` and `start` has no `onError`.
 
+## Several endpoints
+
+`createEndpointsAdvertiser` keeps one announcement per endpoint, each under its own name, in step with a list that can change. An endpoint whose `fingerprint` changes is stopped and announced again; the others are left alone. A name listed twice is announced once, from its first entry.
+
+```ts
+import { type AdvertiserOptions, advertiseService, createEndpointsAdvertiser } from '@cubicecho/discovery-core/mdns';
+
+interface Endpoint extends AdvertiserOptions {
+  path: string;
+}
+
+const advertiser = createEndpointsAdvertiser<Endpoint>({
+  isWanted: () => settings.lanDiscovery,
+  endpoints: () => [
+    { name: 'nas', port: 3000, path: '/api' },
+    { name: 'nas: team', port: 3000, path: '/api/team' },
+  ],
+  fingerprint: ({ port, path }) => JSON.stringify([port, path]),
+  log: (message) => console.log(message),
+  start: ({ name, port, path, onError }) =>
+    advertiseService({ type: 'example', name, port, txt: { txtvers: '1', path }, onError }),
+});
+```
+
 A failed start is logged, not thrown, and the next `sync()` tries again. `sync()` doesn't restart a running announcement, so to apply a new port or name, sync with `isWanted` false and then true.
 
 ## One responder per process
