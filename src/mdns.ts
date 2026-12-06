@@ -22,6 +22,7 @@ export {
   toFoundHost,
   watchServices,
 } from './mdns/browse.ts';
+export { createEndpointsAdvertiser, type EndpointsAdvertiserDeps } from './mdns/endpoints-advertiser.ts';
 export {
   createEntryTracker,
   type EntrySource,
@@ -33,11 +34,16 @@ export { assertInstanceName, fitInstanceName } from './mdns/instance-name.ts';
 export { isOwnService, type ThisMachine, thisMachine } from './mdns/own-service.ts';
 export { acquireResponder, type ResponderLease, responderHolders } from './mdns/responder.ts';
 export {
+  assertHeaderNames,
   assertLocalPaths,
+  assertTxtNames,
   FLAG_ON,
+  HEADER_NAME_PATTERN,
   isLocalPath,
   readTxtFlag,
+  readTxtList,
   readTxtPath,
+  TXT_LIST_SEPARATOR,
   TXT_TLS_KEY,
   TXT_VERSION_KEY,
 } from './mdns/txt.ts';

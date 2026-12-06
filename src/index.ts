@@ -17,7 +17,7 @@ export {
   SERVE_DEFAULTS,
   type ServeSettings,
 } from './core/defaults.ts';
-export { DiscoveryError, DocumentFetchError, InvalidDocumentError } from './core/errors.ts';
+export { DiscoveryError, DocumentFetchError, InvalidDocumentError, isCredentialsRefusal } from './core/errors.ts';
 export { hostSlug } from './core/host-slug.ts';
 export { parseDocument } from './core/parse.ts';
 export { specVersionSchema } from './core/spec-version.ts';

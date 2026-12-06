@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { assertLocalPaths, isLocalPath, readTxtFlag, readTxtPath } from '../../src/mdns/txt.ts';
+import {
+  assertHeaderNames,
+  assertLocalPaths,
+  assertTxtNames,
+  HEADER_NAME_PATTERN,
+  isLocalPath,
+  readTxtFlag,
+  readTxtList,
+  readTxtPath,
+} from '../../src/mdns/txt.ts';
 
 describe('TXT helpers', () => {
   it.each([
@@ -50,5 +59,23 @@ describe('TXT helpers', () => {
     expect(readTxtFlag({ tls: '1' }, 'tls')).toBe(true);
     expect(readTxtFlag({ tls: 'true' }, 'tls')).toBe(false);
     expect(readTxtFlag(undefined, 'tls')).toBe(false);
+  });
+
+  it.each(['X Key', 'a,b', ''])('refuses to advertise the header name "%s"', (name) => {
+    expect(() => assertHeaderNames(['X-Api-Key', name])).toThrow(/not an HTTP header name/);
+  });
+
+  it('names what a list entry should have been', () => {
+    expect(() => assertTxtNames(['Bad'], /^[a-z]+$/, 'an API style name')).toThrow('"Bad" is not an API style name');
+    expect(() => assertTxtNames(['ok'], /^[a-z]+$/, 'an API style name')).not.toThrow();
+  });
+
+  it('reads a list, trimming each name and leaving out what does not match', () => {
+    expect(readTxtList({ headers: ' X-Api-Key , bad name,,Authorization' }, 'headers', HEADER_NAME_PATTERN)).toEqual([
+      'X-Api-Key',
+      'Authorization',
+    ]);
+    expect(readTxtList({ headers: 7 }, 'headers', HEADER_NAME_PATTERN)).toEqual([]);
+    expect(readTxtList(undefined, 'headers', HEADER_NAME_PATTERN)).toEqual([]);
   });
 });
