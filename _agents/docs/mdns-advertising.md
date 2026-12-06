@@ -2,6 +2,12 @@
 
 Announce a DNS-SD service over mDNS, keep the announcement in step with a live setting, and share one responder across everything in the process.
 
+- [Advertise once](#advertise-once)
+- [Instance names](#instance-names)
+- [Follow a setting](#follow-a-setting)
+- [Several endpoints](#several-endpoints)
+- [One responder per process](#one-responder-per-process)
+
 ## Advertise once
 
 ```ts
