@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/cubicecho/discovery-core/compare/v1.4.0...v1.5.0) (2026-12-06)
+
+
+### Features
+
+* share TXT list helpers, credentials refusals and a multi-endpoint advertiser ([57dc8b8](https://github.com/cubicecho/discovery-core/commit/57dc8b835621975ab50bd35379a16f8c4f366f6f)), closes [#13](https://github.com/cubicecho/discovery-core/issues/13)
+
 # [1.4.0](https://github.com/cubicecho/discovery-core/compare/v1.3.0...v1.4.0) (2026-12-04)
 
 
