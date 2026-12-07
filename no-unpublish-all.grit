@@ -1,0 +1,9 @@
+language js
+
+`$service.unpublishAll($args)` where {
+    register_diagnostic(
+        span = $service,
+        message = "Never call unpublishAll: it withdraws every service in the process, other packages' included. Release your lease, or call lease.unpublish for your own service.",
+        severity = "error"
+    )
+}

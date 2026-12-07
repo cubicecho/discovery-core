@@ -11,6 +11,9 @@ export const TXT_TLS_KEY = 'tls';
 /** The value a flag key carries when it is on; a bare key does not survive bonjour-service's decoding. */
 export const FLAG_ON = '1';
 
+/** A TXT record as bonjour-service decodes it: keys to values that came off the network, so unchecked. */
+export type DecodedTxt = Readonly<Record<string, unknown>>;
+
 /**
  * A path URL parsing keeps on the host it is resolved against: one leading `/`, and none of the characters
  * the parser reads as another one (a backslash) or drops (tab, newline, carriage return).
@@ -52,7 +55,7 @@ export function assertLocalPaths(paths: readonly string[]): void {
  * @param fallback - What to answer when the value can't be used.
  * @returns The path.
  */
-export function readTxtPath(txt: Readonly<Record<string, unknown>> | undefined, key: string, fallback: string): string {
+export function readTxtPath(txt: DecodedTxt | undefined, key: string, fallback: string): string {
   const value = txt?.[key];
   return isLocalPath(value) ? value : fallback;
 }
@@ -64,7 +67,7 @@ export function readTxtPath(txt: Readonly<Record<string, unknown>> | undefined, 
  * @param key - The flag's key.
  * @returns true when the key is set to {@link FLAG_ON}.
  */
-export function readTxtFlag(txt: Readonly<Record<string, unknown>> | undefined, key: string): boolean {
+export function readTxtFlag(txt: DecodedTxt | undefined, key: string): boolean {
   return txt?.[key] === FLAG_ON;
 }
 
@@ -85,7 +88,9 @@ export const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 export function assertTxtNames(names: readonly string[], pattern: RegExp, what: string): void {
   const invalid = names.find((name) => pattern.test(name) === false);
   if (invalid !== undefined) {
-    throw new Error(`"${invalid}" is not ${what}`);
+    throw new Error(
+      `"${invalid}" is not ${what}, so it can't be advertised. Fix or remove it; each must match ${pattern}.`,
+    );
   }
 }
 
@@ -107,11 +112,7 @@ export function assertHeaderNames(names: readonly string[]): void {
  * @param pattern - What a name must match.
  * @returns The names, trimmed, in the order given; empty when the key is missing.
  */
-export function readTxtList(
-  txt: Readonly<Record<string, unknown>> | undefined,
-  key: string,
-  pattern: RegExp,
-): string[] {
+export function readTxtList(txt: DecodedTxt | undefined, key: string, pattern: RegExp): string[] {
   const value = txt?.[key];
   if (typeof value !== 'string') {
     return [];

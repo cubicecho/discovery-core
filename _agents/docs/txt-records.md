@@ -3,7 +3,15 @@
 Write and read the TXT record of an advertised service the way every discovery package here does: a layout version, an explicit TLS flag, and paths that can't point at another host.
 
 ```ts
-import { assertLocalPaths, FLAG_ON, readTxtFlag, readTxtPath, TXT_TLS_KEY, TXT_VERSION_KEY } from '@cubicecho/discovery-core/mdns';
+import {
+  assertLocalPaths,
+  type DecodedTxt,
+  FLAG_ON,
+  readTxtFlag,
+  readTxtPath,
+  TXT_TLS_KEY,
+  TXT_VERSION_KEY,
+} from '@cubicecho/discovery-core/mdns';
 
 const DEFAULT_PATH = '/api';
 
@@ -12,7 +20,7 @@ export function buildTxt(path: string, tls: boolean): Record<string, string> {
   return { [TXT_VERSION_KEY]: '1', path, ...(tls ? { [TXT_TLS_KEY]: FLAG_ON } : {}) };
 }
 
-export function parseTxt(txt: Readonly<Record<string, unknown>> | undefined) {
+export function parseTxt(txt: DecodedTxt | undefined) {
   return { path: readTxtPath(txt, 'path', DEFAULT_PATH), tls: readTxtFlag(txt, TXT_TLS_KEY) };
 }
 ```

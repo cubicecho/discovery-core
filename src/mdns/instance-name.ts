@@ -11,8 +11,8 @@ const HASH_CHARS = 6;
 /** What separates a shortened name from its hash. */
 const CUT_MARK = '~';
 
-/** Every dot; bonjour-service announces each as a `-`. */
-const DOTS = /\./g;
+/** The dot that separates DNS labels; bonjour-service announces one in a name as a `-`. */
+const DOT = '.';
 
 /** What bonjour-service puts on the wire for a dot. */
 const DOT_ON_THE_WIRE = '-';
@@ -28,22 +28,26 @@ function byteLength(text: string): number {
 }
 
 /**
- * Throws unless a name goes on the wire as it is: one DNS label, and no dot.
+ * Throws unless a name goes on the wire as it is: one DNS label, and no dot. A dot is refused because
+ * bonjour-service announces it as a `-`, so watchers would see another name than the one given.
  *
  * @param name - An instance name.
- * @throws If it is empty, longer than `INSTANCE_NAME_MAX_BYTES` in UTF-8, or has a dot, which bonjour-service
- * would announce as a `-`, so watchers would see another name than the one given.
+ * @throws If it is empty, longer than `INSTANCE_NAME_MAX_BYTES` UTF-8 bytes, or has a dot.
  */
 export function assertInstanceName(name: string): void {
   const bytes = byteLength(name);
   const isOutOfRange = bytes === 0 || bytes > INSTANCE_NAME_MAX_BYTES;
   if (isOutOfRange) {
     throw new Error(
-      `the instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES} (fitInstanceName shortens one)`,
+      `The instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES}. ` +
+        'Shorten it, or pass it through fitInstanceName.',
     );
   }
-  if (name.includes('.')) {
-    throw new Error(`the instance name "${name}" has a dot, which is announced as "-" (fitInstanceName replaces it)`);
+  if (name.includes(DOT)) {
+    throw new Error(
+      `The instance name "${name}" has a dot, which is announced as "-". ` +
+        'Remove it, or pass the name through fitInstanceName.',
+    );
   }
 }
 
@@ -60,15 +64,17 @@ export function assertInstanceName(name: string): void {
  * recognises its own announcements.
  */
 export function fitInstanceName(name: string): string {
-  const onTheWire = name.replace(DOTS, DOT_ON_THE_WIRE);
-  if (byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES) {
+  const onTheWire = name.replaceAll(DOT, DOT_ON_THE_WIRE);
+  const fitsAsIs = byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES;
+  if (fitsAsIs) {
     return onTheWire;
   }
   const suffix = `${CUT_MARK}${createHash('sha256').update(name).digest('hex').slice(0, HASH_CHARS)}`;
   const room = INSTANCE_NAME_MAX_BYTES - byteLength(suffix);
   let start = '';
   for (const character of onTheWire) {
-    if (byteLength(start + character) > room) {
+    const wouldOverflow = byteLength(start + character) > room;
+    if (wouldOverflow) {
       break;
     }
     start += character;
