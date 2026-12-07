@@ -78,7 +78,10 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
     }
     const options = deps.options();
     try {
-      current = await deps.start({ onError: (error) => deps.log(`${LOG_PREFIX}${error.message}`), ...options });
+      current = await deps.start({
+        ...options,
+        onError: options.onError ?? ((error: Error) => deps.log(`${LOG_PREFIX}${error.message}`)),
+      });
       deps.log(`${LOG_PREFIX}advertising "${options.name}" on port ${options.port}`);
     } catch (error) {
       deps.log(`${LOG_PREFIX}could not advertise: ${toError(error).message}`);

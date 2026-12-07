@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Advertisement } from '../../src/mdns/advertise-service.ts';
-import { createAdvertiser } from '../../src/mdns/advertiser.ts';
+import { type AdvertiserOptions, createAdvertiser } from '../../src/mdns/advertiser.ts';
 
 /** An advertiser over a fake announcer, with the setting under the test's control. */
 function setup() {
-  const setting = { on: false, port: 3000 };
+  const setting: { on: boolean; port: number; onError?: (error: Error) => void } = { on: false, port: 3000 };
   const stop = vi.fn(async () => undefined);
-  const start = vi.fn(async (): Promise<Advertisement> => ({ stop }));
+  const start = vi.fn(async (_options: AdvertiserOptions): Promise<Advertisement> => ({ stop }));
   const log = vi.fn();
   const advertiser = createAdvertiser({
     isWanted: () => setting.on,
-    options: () => ({ name: 'MCP Skills on nas', port: setting.port }),
+    options: () => ({ name: 'MCP Skills on nas', port: setting.port, onError: setting.onError }),
     log,
     start,
   });
@@ -83,6 +83,15 @@ describe('createAdvertiser', () => {
     expect(log).toHaveBeenCalledWith('LAN discovery: could not advertise: the name may already be in use');
     await advertiser.sync();
     expect(start).toHaveBeenCalledTimes(2);
+  });
+
+  it('logs socket errors when the options leave onError undefined', async () => {
+    const { advertiser, setting, start, log } = setup();
+    setting.on = true;
+    await advertiser.sync();
+    const [options] = start.mock.calls[0] ?? [];
+    options?.onError?.(new Error('socket closed'));
+    expect(log).toHaveBeenCalledWith('LAN discovery: socket closed');
   });
 
   it('stops on close, whatever the setting says', async () => {
