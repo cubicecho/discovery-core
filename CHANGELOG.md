@@ -1,3 +1,16 @@
+# [1.6.0](https://github.com/cubicecho/discovery-core/compare/v1.5.0...v1.6.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mdns:** keep the advertiser's log fallback when onError is undefined ([8cedc81](https://github.com/cubicecho/discovery-core/commit/8cedc818dd376291dd1092dc5c0977475f825f8d))
+* **mdns:** log a failed stop in createAdvertiser instead of rejecting ([983f259](https://github.com/cubicecho/discovery-core/commit/983f259ef54252ad3c875c7b00ac41751ffa0d05))
+
+
+### Features
+
+* **mdns:** name the decoded TXT record type DecodedTxt ([1b2188f](https://github.com/cubicecho/discovery-core/commit/1b2188f6c809a66caea75618f508aa0674facb31))
+
 # [1.5.0](https://github.com/cubicecho/discovery-core/compare/v1.4.0...v1.5.0) (2026-12-06)
 
 
