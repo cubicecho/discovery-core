@@ -31,6 +31,7 @@ export async function readExample(url: string, signal?: AbortSignal) {
 - **`specVersionSchema(1)`** accepts any `1.x` and refuses every other major.
 - **Errors.** Both classes extend `DiscoveryError`, whose `source` says where the document came from. `DocumentFetchError.status` is the HTTP status, or null when no response arrived. `InvalidDocumentError` covers a body that isn't JSON and one that doesn't match the schema.
 - **Credentials.** `isCredentialsRefusal(error)` is true for a `DocumentFetchError` with status 401 or 403: the host is there, but wants a key before it answers.
+- **Caught values.** `toError(value)` turns whatever a `catch` caught into an `Error`, wrapping a thrown non-error in one carrying its text.
 - **Cancelling.** An aborted `signal` also surfaces as a `DocumentFetchError` with a null status; the abort is its `cause`.
 - **`fetch` option.** The fourth argument also takes a `fetch`, for a proxy-aware one or a test double.
 

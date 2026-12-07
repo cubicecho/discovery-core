@@ -2,9 +2,9 @@
  * Keeping one mDNS announcement per endpoint in step with settings that can change while the process runs.
  */
 
+import { toError } from '../core/errors.ts';
 import type { Advertisement } from './advertise-service.ts';
 import { type Advertiser, type AdvertiserOptions, LOG_PREFIX, serialQueue, withLoggedErrors } from './advertiser.ts';
-import { toError } from './report-error.ts';
 
 /**
  * What the advertiser needs from its host.

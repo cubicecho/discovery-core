@@ -53,3 +53,13 @@ const CREDENTIALS_STATUSES: ReadonlySet<number> = new Set([HttpStatus.Unauthoriz
 export function isCredentialsRefusal(error: unknown): boolean {
   return error instanceof DocumentFetchError && CREDENTIALS_STATUSES.has(error.status ?? 0);
 }
+
+/**
+ * A caught value as an `Error`, wrapping anything else that was thrown.
+ *
+ * @param value - What a `catch` caught.
+ * @returns The value itself when it is an `Error`, otherwise a new one carrying its text.
+ */
+export function toError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(String(value));
+}

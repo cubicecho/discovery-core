@@ -6,7 +6,8 @@
  */
 
 import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
-import { errorReporter, toError } from './report-error.ts';
+import { toError } from '../core/errors.ts';
+import { errorReporter } from './report-error.ts';
 
 /**
  * What one read of a host's document gave.
