@@ -3,6 +3,7 @@
  */
 
 import { toError } from '../core/errors.ts';
+import { serialQueue } from '../core/serial-queue.ts';
 import type { Advertisement } from './advertise-service.ts';
 
 /** What every line an advertiser logs starts with. */
@@ -103,17 +104,4 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
  */
 export function withLoggedErrors<O extends AdvertiserOptions>(options: O, log: (message: string) => void): O {
   return { ...options, onError: options.onError ?? ((error: Error) => log(`${LOG_PREFIX}${error.message}`)) };
-}
-
-/**
- * A queue that runs each step once the one before has settled, whether it succeeded or failed.
- *
- * @returns The function that adds a step and resolves when that step has run.
- */
-export function serialQueue(): (step: () => Promise<void>) => Promise<void> {
-  let queue: Promise<void> = Promise.resolve();
-  return (step) => {
-    queue = queue.then(step, step);
-    return queue;
-  };
 }

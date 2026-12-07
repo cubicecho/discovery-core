@@ -8,4 +8,5 @@ The rules a package built on `@cubicecho/discovery-core` follows so that an app 
 - **The shared classes, re-exported.** Re-export `DiscoveryError`, `DocumentFetchError` and `InvalidDocumentError` from here instead of declaring your own, so `instanceof` works across packages.
 - **The same peers.** Keep `zod` (`>=4.1`) and `bonjour-service` (`>=1.4`, optional) as peer dependencies. See [install](01-install.md).
 - **The shared responder.** Advertise and browse through this package only; never construct `Bonjour`. See [advertising](mdns-advertising.md#one-responder-per-process).
+- **The shared helpers.** Use `toError` for a caught value, `serialQueue` for calls that must not overlap (a setting switched on, off and on again), and start each log line with `LOG_PREFIX` (from `./mdns`), rather than copying them.
 - **An mDNS entry point of its own.** Keep mDNS behind `./mdns`, so an app that only serves a document doesn't need `bonjour-service`.

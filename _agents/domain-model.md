@@ -117,7 +117,7 @@ was replaced, went down, or the tracker closed is dropped. After `close` nothing
 | A served document answers only GET, HEAD and OPTIONS, with open CORS, a cache lifetime and an ETag | `documentResponse` in `src/serve/document-response.ts` |
 | A document with another major spec version is refused | `specVersionSchema` in `src/core/spec-version.ts` |
 | The `.` entry works without bonjour-service | `loadBonjour` is the only runtime import of it; every other import is `import type` |
-| An advertiser never runs two announcements of one name at once | The call queue in `createAdvertiser` / `createEndpointsAdvertiser`; first-wins de-duplication of names |
+| An advertiser never runs two announcements of one name at once | The `serialQueue` in `createAdvertiser` / `createEndpointsAdvertiser`; first-wins de-duplication of names |
 | Two reads of one host never overlap, and a stale one changes nothing | Per-host read chain and the staleness check in `createEntryTracker` |
 | A caller's handler that throws cannot cost other entries their reports | `notify` in `createEntryTracker` |
 | A socket error is never dropped | `errorReporter` and the responder's listener set: a caller's handler, else a process warning |
@@ -216,6 +216,8 @@ concept it means, never as a second entry.
 - **Error reporter:** sends an error that cannot be thrown to the caller's handler, else to a process
   warning. Owner: `errorReporter` in `src/mdns/report-error.ts`; it
   reports what `toError` (`src/core/errors.ts`) made of a caught value.
+- **Serial queue:** runs async steps one after another, each once the one before has settled, so calls
+  that switch something on and off never overlap. Owner: `serialQueue` in `src/core/serial-queue.ts`.
 - **Bonjour loader:** imports bonjour-service on first use, with a message saying how to install it. Owner:
   `loadBonjour`, `BonjourEvent` in `src/mdns/load-bonjour.ts`.
 - **HTTP vocabulary:** the methods, statuses and headers a document is served and fetched with. Owner:
