@@ -11,8 +11,8 @@ const HASH_CHARS = 6;
 /** What separates a shortened name from its hash. */
 const CUT_MARK = '~';
 
-/** Every dot; bonjour-service announces each as a `-`. */
-const DOTS = /\./g;
+/** The dot that separates DNS labels; bonjour-service announces one in a name as a `-`. */
+const DOT = '.';
 
 /** What bonjour-service puts on the wire for a dot. */
 const DOT_ON_THE_WIRE = '-';
@@ -42,7 +42,7 @@ export function assertInstanceName(name: string): void {
       `the instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES} (fitInstanceName shortens one)`,
     );
   }
-  if (name.includes('.')) {
+  if (name.includes(DOT)) {
     throw new Error(`the instance name "${name}" has a dot, which is announced as "-" (fitInstanceName replaces it)`);
   }
 }
@@ -60,7 +60,7 @@ export function assertInstanceName(name: string): void {
  * recognises its own announcements.
  */
 export function fitInstanceName(name: string): string {
-  const onTheWire = name.replace(DOTS, DOT_ON_THE_WIRE);
+  const onTheWire = name.replaceAll(DOT, DOT_ON_THE_WIRE);
   const fitsAsIs = byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES;
   if (fitsAsIs) {
     return onTheWire;

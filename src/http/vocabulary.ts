@@ -19,5 +19,8 @@ export const HttpStatus = {
 /** One of the statuses a discovery document is answered or refused with. */
 export type HttpStatus = (typeof HttpStatus)[keyof typeof HttpStatus];
 
+/** The response headers a fetch reads, as `Headers.get` takes them. */
+export const HttpHeader = { ContentLength: 'content-length', ContentType: 'content-type' } as const;
+
 /** The base a request target is resolved against to read its path; only the path is used. */
 export const PATH_BASE = 'http://localhost';

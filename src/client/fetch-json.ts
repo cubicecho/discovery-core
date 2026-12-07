@@ -4,6 +4,7 @@
 
 import { FETCH_DEFAULTS, type FetchSettings } from '../core/defaults.ts';
 import { DocumentFetchError, InvalidDocumentError } from '../core/errors.ts';
+import { HttpHeader } from '../http/vocabulary.ts';
 
 /** What every document fetch accepts besides its settings. */
 export interface FetchOptions {
@@ -49,7 +50,7 @@ async function readBoundedText(response: Response, url: string, maxBytes: number
       url,
       response.status,
     );
-  const declaredBytes = Number(response.headers.get('content-length') ?? 0);
+  const declaredBytes = Number(response.headers.get(HttpHeader.ContentLength) ?? 0);
   const isDeclaredTooLarge = declaredBytes > maxBytes;
   if (isDeclaredTooLarge) {
     await response.body?.cancel();
@@ -128,7 +129,7 @@ export async function fetchText(
  * @returns The type in lower case, or null when there is no `Content-Type`.
  */
 function mediaTypeOf(headers: Headers): string | null {
-  const contentType = headers.get('content-type');
+  const contentType = headers.get(HttpHeader.ContentType);
   if (contentType === null) {
     return null;
   }
