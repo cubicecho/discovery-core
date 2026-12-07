@@ -96,7 +96,11 @@ export function createEndpointsAdvertiser<O extends AdvertiserOptions>(deps: End
     const wanted = wantedByName();
     const stale = [...running].filter(([name, { fingerprint }]) => {
       const endpoint = wanted.get(name);
-      return endpoint === undefined || deps.fingerprint(endpoint) !== fingerprint;
+      if (endpoint === undefined) {
+        return true;
+      }
+      const hasChanged = deps.fingerprint(endpoint) !== fingerprint;
+      return hasChanged;
     });
     await Promise.all(stale.map(([name]) => stopOne(name)));
     const missing = [...wanted.values()].filter((endpoint) => running.has(endpoint.name) === false);

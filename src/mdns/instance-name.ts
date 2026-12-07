@@ -61,14 +61,16 @@ export function assertInstanceName(name: string): void {
  */
 export function fitInstanceName(name: string): string {
   const onTheWire = name.replace(DOTS, DOT_ON_THE_WIRE);
-  if (byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES) {
+  const fitsAsIs = byteLength(onTheWire) <= INSTANCE_NAME_MAX_BYTES;
+  if (fitsAsIs) {
     return onTheWire;
   }
   const suffix = `${CUT_MARK}${createHash('sha256').update(name).digest('hex').slice(0, HASH_CHARS)}`;
   const room = INSTANCE_NAME_MAX_BYTES - byteLength(suffix);
   let start = '';
   for (const character of onTheWire) {
-    if (byteLength(start + character) > room) {
+    const wouldOverflow = byteLength(start + character) > room;
+    if (wouldOverflow) {
       break;
     }
     start += character;
