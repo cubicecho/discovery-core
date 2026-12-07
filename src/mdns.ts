@@ -37,6 +37,7 @@ export {
   assertHeaderNames,
   assertLocalPaths,
   assertTxtNames,
+  type DecodedTxt,
   FLAG_ON,
   HEADER_NAME_PATTERN,
   isLocalPath,

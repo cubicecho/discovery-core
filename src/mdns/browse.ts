@@ -8,6 +8,7 @@ import { MDNS_DEFAULTS, type MdnsSettings } from '../core/defaults.ts';
 import { originOf } from '../core/origin.ts';
 import { BonjourEvent, type BonjourService } from './load-bonjour.ts';
 import { acquireResponder } from './responder.ts';
+import type { DecodedTxt } from './txt.ts';
 
 /** What a found service has that a host reader reads. */
 export type FoundService = Pick<BonjourService, 'name' | 'host' | 'port' | 'addresses' | 'txt'>;
@@ -41,7 +42,7 @@ export interface FoundHost<T> {
  */
 export function toFoundHost<T extends { tls: boolean }>(
   service: FoundService,
-  parseTxt: (txt: Readonly<Record<string, unknown>> | undefined) => T,
+  parseTxt: (txt: DecodedTxt | undefined) => T,
 ): FoundHost<T> {
   const txt = parseTxt(service.txt);
   const addresses = service.addresses ?? [];
