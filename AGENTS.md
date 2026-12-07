@@ -26,6 +26,7 @@ mcp-discovery's.
 | Folder | The concept |
 | --- | --- |
 | `src/core` | what every other folder shares |
+| `src/http` | the HTTP words that serving and fetching both use |
 | `src/serve` | answering HTTP requests for a document |
 | `src/client` | fetching a document from an unvetted host |
 | `src/mdns` | advertising and finding services on a LAN |

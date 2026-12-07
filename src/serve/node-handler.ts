@@ -4,8 +4,8 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ServeSettings } from '../core/defaults.ts';
+import { HttpMethod, PATH_BASE } from '../http/vocabulary.ts';
 import { documentResponse } from './document-response.ts';
-import { HttpMethod, PATH_BASE } from './http.ts';
 
 /**
  * Where a handler gets the document it serves, asked once per request so it can follow config changes.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SERVE_DEFAULTS } from '../../src/core/defaults.ts';
+import { HttpMethod, HttpStatus } from '../../src/http/vocabulary.ts';
 import { documentResponse } from '../../src/serve/document-response.ts';
-import { HttpMethod, HttpStatus } from '../../src/serve/http.ts';
 
 /** A media type for the tests' document. */
 const SERVER_CARD_MEDIA_TYPE = 'application/mcp-server-card+json';

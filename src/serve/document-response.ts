@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { SERVE_DEFAULTS, type ServeSettings } from '../core/defaults.ts';
-import { HttpMethod, HttpStatus } from './http.ts';
+import { HttpMethod, HttpStatus } from '../http/vocabulary.ts';
 
 /** The `If-None-Match` value that matches any tag. */
 const ANY_TAG = '*';

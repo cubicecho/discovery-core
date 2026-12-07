@@ -1,5 +1,5 @@
 /**
- * The HTTP words a discovery document is served with.
+ * The HTTP words a discovery document is served and fetched with.
  */
 
 /** The methods a discovery document answers. */
