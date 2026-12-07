@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/cubicecho/discovery-core/compare/v1.7.0...v1.8.0) (2026-12-07)
+
+
+### Features
+
+* export serialQueue from the main entry, and LOG_PREFIX from ./mdns ([d7db6bb](https://github.com/cubicecho/discovery-core/commit/d7db6bb824b9fdd74759733d97df18bad7256c6f))
+
 # [1.7.0](https://github.com/cubicecho/discovery-core/compare/v1.6.0...v1.7.0) (2026-12-07)
 
 
