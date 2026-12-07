@@ -7,9 +7,16 @@ export const HttpMethod = { Get: 'GET', Head: 'HEAD', Options: 'OPTIONS' } as co
 /** One of the methods a discovery document answers. */
 export type HttpMethod = (typeof HttpMethod)[keyof typeof HttpMethod];
 
-/** The statuses a discovery document answers with. */
-export const HttpStatus = { Ok: 200, NoContent: 204, NotModified: 304, MethodNotAllowed: 405 } as const;
-/** One of the statuses a discovery document answers with. */
+/** The statuses a discovery document is answered with, or refused with. */
+export const HttpStatus = {
+  Ok: 200,
+  NoContent: 204,
+  NotModified: 304,
+  Unauthorized: 401,
+  Forbidden: 403,
+  MethodNotAllowed: 405,
+} as const;
+/** One of the statuses a discovery document is answered or refused with. */
 export type HttpStatus = (typeof HttpStatus)[keyof typeof HttpStatus];
 
 /** The base a request target is resolved against to read its path; only the path is used. */
