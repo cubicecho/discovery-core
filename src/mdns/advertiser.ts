@@ -2,8 +2,8 @@
  * Keeping an mDNS announcement in step with a setting that can change while the process runs.
  */
 
+import { toError } from '../core/errors.ts';
 import type { Advertisement } from './advertise-service.ts';
-import { toError } from './report-error.ts';
 
 /** What every line an advertiser logs starts with. */
 export const LOG_PREFIX = 'LAN discovery: ';

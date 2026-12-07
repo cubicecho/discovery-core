@@ -214,7 +214,8 @@ concept it means, never as a second entry.
 - **Shared records restore:** putting back the address records a stop took from the services still
   published. Owner: `restoreShared`, `src/mdns/responder.ts`.
 - **Error reporter:** sends an error that cannot be thrown to the caller's handler, else to a process
-  warning. Owner: `errorReporter`, `toError` in `src/mdns/report-error.ts`.
+  warning. Owner: `errorReporter` in `src/mdns/report-error.ts`; it
+  reports what `toError` (`src/core/errors.ts`) made of a caught value.
 - **Bonjour loader:** imports bonjour-service on first use, with a message saying how to install it. Owner:
   `loadBonjour`, `BonjourEvent` in `src/mdns/load-bonjour.ts`.
 - **HTTP vocabulary:** the methods, statuses and headers a document is served and fetched with. Owner:

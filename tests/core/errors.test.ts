@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DocumentFetchError, InvalidDocumentError, isCredentialsRefusal } from '../../src/core/errors.ts';
+import { DocumentFetchError, InvalidDocumentError, isCredentialsRefusal, toError } from '../../src/core/errors.ts';
 import { HttpStatus } from '../../src/http/vocabulary.ts';
 
 describe('isCredentialsRefusal', () => {
@@ -14,5 +14,18 @@ describe('isCredentialsRefusal', () => {
     ['something else', new Error('401')],
   ])('is false for %s', (_what, error) => {
     expect(isCredentialsRefusal(error)).toBe(false);
+  });
+});
+
+describe('toError', () => {
+  it('returns an Error as it is', () => {
+    const error = new TypeError('bad');
+    expect(toError(error)).toBe(error);
+  });
+
+  it('wraps anything else, carrying its text', () => {
+    const error = toError('timed out');
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe('timed out');
   });
 });
