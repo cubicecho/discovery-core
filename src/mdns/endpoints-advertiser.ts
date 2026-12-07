@@ -3,11 +3,8 @@
  */
 
 import type { Advertisement } from './advertise-service.ts';
-import type { Advertiser, AdvertiserOptions } from './advertiser.ts';
+import { type Advertiser, type AdvertiserOptions, LOG_PREFIX, serialQueue, withLoggedErrors } from './advertiser.ts';
 import { toError } from './report-error.ts';
-
-/** What every line the advertiser logs starts with. */
-const LOG_PREFIX = 'LAN discovery: ';
 
 /**
  * What the advertiser needs from its host.
@@ -55,7 +52,7 @@ interface Running {
  */
 export function createEndpointsAdvertiser<O extends AdvertiserOptions>(deps: EndpointsAdvertiserDeps<O>): Advertiser {
   const running = new Map<string, Running>();
-  let queue: Promise<void> = Promise.resolve();
+  const enqueue = serialQueue();
 
   const stopOne = async (name: string): Promise<void> => {
     const current = running.get(name);
@@ -73,10 +70,7 @@ export function createEndpointsAdvertiser<O extends AdvertiserOptions>(deps: End
 
   const startOne = async (options: O, fingerprint: string): Promise<void> => {
     try {
-      const advertisement = await deps.start({
-        ...options,
-        onError: options.onError ?? ((error: Error) => deps.log(`${LOG_PREFIX}${error.message}`)),
-      });
+      const advertisement = await deps.start(withLoggedErrors(options, deps.log));
       running.set(options.name, { fingerprint, advertisement });
       deps.log(`${LOG_PREFIX}advertising "${options.name}" on port ${options.port}`);
     } catch (error) {
@@ -111,11 +105,6 @@ export function createEndpointsAdvertiser<O extends AdvertiserOptions>(deps: End
 
   const stopAll = async (): Promise<void> => {
     await Promise.all([...running.keys()].map(stopOne));
-  };
-
-  const enqueue = (step: () => Promise<void>): Promise<void> => {
-    queue = queue.then(step, step);
-    return queue;
   };
 
   return { sync: () => enqueue(apply), close: () => enqueue(stopAll) };
