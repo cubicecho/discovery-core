@@ -88,7 +88,9 @@ export const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 export function assertTxtNames(names: readonly string[], pattern: RegExp, what: string): void {
   const invalid = names.find((name) => pattern.test(name) === false);
   if (invalid !== undefined) {
-    throw new Error(`"${invalid}" is not ${what}`);
+    throw new Error(
+      `"${invalid}" is not ${what}, so it can't be advertised. Fix or remove it; each must match ${pattern}.`,
+    );
   }
 }
 

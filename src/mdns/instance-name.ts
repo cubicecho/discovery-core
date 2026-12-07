@@ -28,22 +28,26 @@ function byteLength(text: string): number {
 }
 
 /**
- * Throws unless a name goes on the wire as it is: one DNS label, and no dot.
+ * Throws unless a name goes on the wire as it is: one DNS label, and no dot. A dot is refused because
+ * bonjour-service announces it as a `-`, so watchers would see another name than the one given.
  *
  * @param name - An instance name.
- * @throws If it is empty, longer than `INSTANCE_NAME_MAX_BYTES` in UTF-8, or has a dot, which bonjour-service
- * would announce as a `-`, so watchers would see another name than the one given.
+ * @throws If it is empty, longer than `INSTANCE_NAME_MAX_BYTES` UTF-8 bytes, or has a dot.
  */
 export function assertInstanceName(name: string): void {
   const bytes = byteLength(name);
   const isOutOfRange = bytes === 0 || bytes > INSTANCE_NAME_MAX_BYTES;
   if (isOutOfRange) {
     throw new Error(
-      `the instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES} (fitInstanceName shortens one)`,
+      `The instance name "${name}" is ${bytes} bytes; it must be 1 to ${INSTANCE_NAME_MAX_BYTES}. ` +
+        'Shorten it, or pass it through fitInstanceName.',
     );
   }
   if (name.includes(DOT)) {
-    throw new Error(`the instance name "${name}" has a dot, which is announced as "-" (fitInstanceName replaces it)`);
+    throw new Error(
+      `The instance name "${name}" has a dot, which is announced as "-". ` +
+        'Remove it, or pass the name through fitInstanceName.',
+    );
   }
 }
 
