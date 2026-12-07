@@ -1,0 +1,9 @@
+language js
+
+`new Bonjour($args)` as $construct where {
+    register_diagnostic(
+        span = $construct,
+        message = "Construct Bonjour only in src/mdns/responder.ts. A second instance in the process brings back the goodbye conflict; get a socket with acquireResponder.",
+        severity = "error"
+    )
+}

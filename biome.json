@@ -1,7 +1,11 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.12/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "plugins": ["./no-negation.grit"],
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "plugins": ["./no-negation.grit", "./no-unpublish-all.grit"],
   "files": {
     "ignoreUnknown": true,
     "includes": ["src/**", "tests/**", "*.ts", "*.json", "!.claude"]
@@ -31,7 +35,12 @@
         "noParameterProperties": "error",
         "noNonNullAssertion": "error",
         "noMagicNumbers": "warn",
-        "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } }
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        }
       },
       "suspicious": {
         "noExplicitAny": "error"
@@ -41,11 +50,76 @@
   "overrides": [
     {
       "includes": ["tests/**"],
-      "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/**", "!src/mdns/responder.ts"],
+      "plugins": ["./bonjour-outside-responder.grit"]
+    },
+    {
+      "includes": ["src/**", "!src/mdns/**", "!src/mdns.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "bonjour-service": {
+                    "message": "Import bonjour-service only in src/mdns/load-bonjour.ts (and responder.ts), so the package loads without it. Use loadBonjour and its BonjourService type."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["**/mdns/**", "**/mdns.ts"],
+                    "message": "Nothing reachable from src/index.ts imports mdns/: the `.` entry must load without bonjour-service."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/mdns/**", "src/mdns.ts", "!src/mdns/load-bonjour.ts", "!src/mdns/responder.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "bonjour-service": {
+                    "message": "Import bonjour-service only in src/mdns/load-bonjour.ts (and responder.ts), so the package loads without it. Use loadBonjour and its BonjourService type."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "javascript": {
-    "formatter": { "quoteStyle": "single", "trailingCommas": "all", "semicolons": "always" }
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all",
+      "semicolons": "always"
+    }
   },
-  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } }
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
 }
