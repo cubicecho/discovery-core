@@ -11,7 +11,13 @@ export {
   advertiseService,
   type ServiceAnnouncement,
 } from './mdns/advertise-service.ts';
-export { type Advertiser, type AdvertiserDeps, type AdvertiserOptions, createAdvertiser } from './mdns/advertiser.ts';
+export {
+  type Advertiser,
+  type AdvertiserDeps,
+  type AdvertiserOptions,
+  createAdvertiser,
+  LOG_PREFIX,
+} from './mdns/advertiser.ts';
 export {
   type FoundHost,
   type FoundService,

@@ -26,6 +26,7 @@ export {
 } from './core/errors.ts';
 export { hostSlug } from './core/host-slug.ts';
 export { parseDocument } from './core/parse.ts';
+export { serialQueue } from './core/serial-queue.ts';
 export { specVersionSchema } from './core/spec-version.ts';
 export { type DocumentRequest, type DocumentResponse, documentResponse } from './serve/document-response.ts';
 export {

@@ -3,8 +3,9 @@
  */
 
 import { toError } from '../core/errors.ts';
+import { serialQueue } from '../core/serial-queue.ts';
 import type { Advertisement } from './advertise-service.ts';
-import { type Advertiser, type AdvertiserOptions, LOG_PREFIX, serialQueue, withLoggedErrors } from './advertiser.ts';
+import { type Advertiser, type AdvertiserOptions, LOG_PREFIX, withLoggedErrors } from './advertiser.ts';
 
 /**
  * What the advertiser needs from its host.
