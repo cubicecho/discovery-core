@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/cubicecho/discovery-core/compare/v1.6.0...v1.7.0) (2026-12-07)
+
+
+### Features
+
+* export toError from the main entry ([d620540](https://github.com/cubicecho/discovery-core/commit/d620540336bbdd3de8a1756903217b38478b4409))
+
 # [1.6.0](https://github.com/cubicecho/discovery-core/compare/v1.5.0...v1.6.0) (2026-12-07)
 
 
