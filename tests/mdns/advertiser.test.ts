@@ -94,6 +94,15 @@ describe('createAdvertiser', () => {
     expect(log).toHaveBeenCalledWith('LAN discovery: socket closed');
   });
 
+  it('logs a failed stop and carries on', async () => {
+    const { advertiser, setting, stop, log } = setup();
+    stop.mockRejectedValueOnce(new Error('socket closed'));
+    setting.on = true;
+    await advertiser.sync();
+    await expect(advertiser.close()).resolves.toBeUndefined();
+    expect(log).toHaveBeenCalledWith('LAN discovery: could not stop advertising: socket closed');
+  });
+
   it('stops on close, whatever the setting says', async () => {
     const { advertiser, setting, stop } = setup();
     setting.on = true;

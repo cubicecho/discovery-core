@@ -51,7 +51,8 @@ export interface Advertiser {
  *
  * @remarks
  * Calls run one after another, so a quick on-off-on never runs two announcements. One that fails (the name is
- * taken, multicast is blocked) is logged and the host carries on; the next `sync` tries again.
+ * taken, multicast is blocked) is logged and the host carries on; the next `sync` tries again. A stop that fails is
+ * logged too.
  */
 export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDeps<O>): Advertiser {
   let current: Advertisement | null = null;
@@ -63,8 +64,12 @@ export function createAdvertiser<O extends AdvertiserOptions>(deps: AdvertiserDe
     }
     const stopping = current;
     current = null;
-    await stopping.stop();
-    deps.log(`${LOG_PREFIX}stopped advertising`);
+    try {
+      await stopping.stop();
+      deps.log(`${LOG_PREFIX}stopped advertising`);
+    } catch (error) {
+      deps.log(`${LOG_PREFIX}could not stop advertising: ${toError(error).message}`);
+    }
   };
 
   const apply = async (): Promise<void> => {

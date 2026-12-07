@@ -50,7 +50,7 @@ const name = fitInstanceName(`Skills on ${hostname()}`); // 'Skills on nas-lan',
 
 ## Follow a setting
 
-`createAdvertiser` starts and stops the announcement to match a setting. Nothing is announced until the first `sync()`.
+`createAdvertiser` starts and stops the announcement to match a setting. Nothing is announced until the first `sync()`. A start or stop that fails is logged, and `sync()` and `close()` still resolve.
 
 ```ts
 import { type AdvertiserOptions, advertiseService, createAdvertiser } from '@cubicecho/discovery-core/mdns';
